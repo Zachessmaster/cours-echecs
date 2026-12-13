@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
+<script>document.documentElement.classList.add("js")</script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -123,6 +124,24 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .cbox .btn-line:hover{border-color:#ecebe6}
 footer{background:#0d0e10;color:#8c8d94;font-size:14px;padding:28px 0}
 footer p+p{margin-top:4px}
+
+/* Navigation active, apparitions, barre mobile */
+.links a.on{color:var(--ink)}
+.links a:not(.btn){position:relative}
+.links a.on:not(.btn)::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;border-radius:2px;background:var(--accent)}
+.js .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.js .reveal.in{opacity:1;transform:none}
+.mbar{display:none}
+@media(max-width:760px){
+  .mbar{display:flex;gap:10px;position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:20;
+    background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(12px);border:1px solid var(--line);
+    border-radius:999px;padding:6px;box-shadow:0 10px 30px -10px rgb(0 0 0 / .35);transition:transform .3s,opacity .3s}
+  .mbar a{flex:1;min-height:46px}
+  .mbar.hide{transform:translateY(140%);opacity:0}
+  body{padding-bottom:84px}
+  .links .btn{display:none}
+}
+@media(prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}.mbar{transition:none}}
 </style>
 </head>
 <body>
@@ -166,7 +185,7 @@ footer p+p{margin-top:4px}
 </div>
 
 <section class="band" id="pour-qui">
-  <div class="wrap">
+  <div class="wrap reveal">
     <h2>Pour qui ?</h2>
     <p class="lead">Pour tous ceux qui jouent par plaisir. Pas besoin d'objectif de compétition : l'envie de mieux comprendre ce qui se passe sur l'échiquier suffit.</p>
     <div class="cards">
@@ -178,7 +197,7 @@ footer p+p{margin-top:4px}
 </section>
 
 <section class="band alt" id="methode">
-  <div class="wrap">
+  <div class="wrap reveal">
     <h2>Ma méthode</h2>
     <p class="lead">Chaque cours part de vous : votre niveau, vos parties, ce que vous avez envie d'apprendre.</p>
     <div class="steps">
@@ -191,7 +210,7 @@ footer p+p{margin-top:4px}
 </section>
 
 <section class="band" id="tarifs">
-  <div class="wrap">
+  <div class="wrap reveal">
     <h2>Tarifs</h2>
     <p class="lead">Des cours d'une heure, individuels ou en petit groupe.</p>
     <div class="tabs" role="tablist" aria-label="Format des cours">
@@ -211,7 +230,7 @@ footer p+p{margin-top:4px}
 </section>
 
 <section class="band alt" id="faq">
-  <div class="wrap">
+  <div class="wrap reveal">
     <h2>Questions fréquentes</h2>
     <div class="faq">
       <details><summary>Faut-il déjà savoir jouer ?</summary><p>Non. J'accompagne aussi bien les grands débutants que les joueurs qui ont déjà quelques années de parties derrière eux, jusqu'à environ 1600 Elo.</p></details>
@@ -224,7 +243,7 @@ footer p+p{margin-top:4px}
 </section>
 
 <section class="band contact" id="contact">
-  <div class="wrap">
+  <div class="wrap reveal">
     <h2>Réserver un cours</h2>
     <p class="lead">Écrivez-moi ou appelez-moi pour convenir d'un premier cours.</p>
     <div class="cgrid">
@@ -236,6 +255,8 @@ footer p+p{margin-top:4px}
   </div>
 </section>
 </main>
+
+<div class="mbar" id="mbar"><a class="btn btn-line" href="#tarifs">Tarifs</a><a class="btn btn-main" href="#contact">Réserver</a></div>
 
 <footer>
   <div class="wrap">
@@ -257,6 +278,15 @@ footer p+p{margin-top:4px}
     catch(e){b.textContent='Copie impossible';}
     setTimeout(()=>b.textContent='Copier',1800);
   }));
+  const navLinks=[...document.querySelectorAll('.links a:not(.btn)')];
+  const ids=navLinks.map(a=>a.getAttribute('href').slice(1));
+  const spy=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){navLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-45% 0px -50% 0px'});
+  ids.forEach(id=>{const el=document.getElementById(id);if(el)spy.observe(el)});
+  const rev=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');rev.unobserve(e.target)}})},{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>rev.observe(el));
+  const mbar=document.getElementById('mbar'),contact=document.getElementById('contact');
+  const hideBar=new IntersectionObserver(es=>{es.forEach(e=>mbar.classList.toggle('hide',e.isIntersecting))},{threshold:.15});
+  if(contact)hideBar.observe(contact);
 }
 </script>
 </body>
