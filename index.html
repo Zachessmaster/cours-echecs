@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cours d'échecs à Paris 15e et en visio — Zacharie</title>
+<meta name="description" content="Cours d'échecs pour le loisir, à domicile à Paris 15e (55 €/h) ou en visio (40 €/h). Débutants et joueurs jusqu'à 1600 Elo. Zacharie, 2002 Elo en parties lentes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,500..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ProfessionalService","name":"Zacharie — Cours d'échecs","description":"Cours d'échecs pour le loisir, à domicile à Paris 15e ou en visio.","telephone":"+33618800594","email":"zacharie.g@ik.me","areaServed":"Paris 15e","priceRange":"20 € – 55 €"}
+</script>
+<style>
+/* VOICE: calme, net, confiant — un prof accessible, pas un club élitiste
+   IDEA: la page se comporte comme une leçon : on commence par jouer
+   PICTURE: un vrai échiquier jouable dans le premier écran (problème de mat)
+   COLOUR/TYPE: blanc cassé, encre presque noire, cases ardoise, un rouge vif d'horloge de tournoi ; Archivo large + Inter
+   LAYOUT: bandes pleine largeur, contenu ≤1180px, tout s'empile sous 760px */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f5f1,#111214);--card:light-dark(#ffffff,#1a1b1f);--ink:light-dark(#15161a,#ecebe6);
+  --muted:light-dark(#5a5c64,#a4a5ac);--line:light-dark(#e2e0d8,#2c2d33);--soft:light-dark(#eceae3,#18191c);
+  --accent:light-dark(#d93f25,#ff6b4f);--accent-ink:#fff;
+  --sq-l:#e9e5da;--sq-d:#68738c;--ok:light-dark(#1f7a4d,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-stretch:112%;line-height:1.05;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(34px,6vw,54px);font-weight:850}
+h2{font-size:clamp(28px,4.4vw,42px);font-weight:800;margin-bottom:12px}
+h3{font-size:19px;font-weight:700}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
+.band{padding:clamp(56px,7vw,96px) 0}
+.lead{color:var(--muted);max-width:620px;font-size:17px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;text-decoration:none;border:0;cursor:pointer;font:600 16px Inter,sans-serif}
+.btn-main{background:var(--accent);color:var(--accent-ink)}
+.btn-main:hover{filter:brightness(1.08)}
+.btn-line{border:1.5px solid var(--line);background:transparent;color:var(--ink)}
+.btn-line:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* Nav */
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.brand{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:800;font-size:19px;text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand i{width:26px;height:26px;border-radius:6px;background:conic-gradient(var(--ink) 25%,var(--sq-l) 0 50%,var(--ink) 0 75%,var(--sq-l) 0);background-size:13px 13px;display:inline-block}
+.links{display:flex;gap:22px;align-items:center}
+.links a{text-decoration:none;color:var(--muted);font-weight:500}
+.links a:hover{color:var(--ink)}
+.links .btn{min-height:40px;padding:0 18px;color:var(--accent-ink)}
+@media(max-width:760px){.links a:not(.btn){display:none}}
+
+/* Hero */
+.hero{display:grid;gap:clamp(32px,5vw,64px);align-items:center;padding:clamp(40px,6vw,80px) 0 clamp(56px,7vw,96px)}
+@media(min-width:900px){.hero{grid-template-columns:1.05fr .95fr}}
+.hero p.lead{margin:20px 0 28px;font-size:18.5px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:32px;color:var(--muted);font-size:15px}
+.facts b{color:var(--ink);font-weight:600}
+
+.me{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+.me img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--card);box-shadow:0 0 0 2px var(--accent)}
+.me b{display:block;font-size:17px}.me span{color:var(--muted);font-size:14.5px}
+/* Puzzle */
+.puzzle{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,2.5vw,24px);box-shadow:0 30px 60px -30px rgb(0 0 0 / .25)}
+.p-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
+.p-head span{font-size:14px;color:var(--muted);white-space:nowrap}
+.p-hint{color:var(--muted);font-size:15px;margin-bottom:14px}
+.frame{position:relative;width:100%;aspect-ratio:400/444;border-radius:12px;overflow:hidden;background:var(--soft)}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.p-msg{margin-top:12px;font-size:14px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Pour qui */
+.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:36px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px}
+.card .ic{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:24px;margin-bottom:16px;font-family:"Segoe UI Symbol","Apple Symbols","DejaVu Sans",serif}
+.card p{color:var(--muted);margin-top:8px}
+
+/* Méthode */
+.alt{background:var(--soft)}
+.steps{display:grid;gap:0;margin-top:36px;border-top:1px solid var(--line)}
+.step{display:grid;grid-template-columns:120px 1fr;gap:20px;padding:24px 0;border-bottom:1px solid var(--line)}
+.step small{color:var(--accent);font-weight:600;font-size:14px;padding-top:3px}
+.step p{color:var(--muted);margin-top:6px;max-width:640px}
+@media(max-width:600px){.step{grid-template-columns:1fr;gap:4px}}
+
+/* Tarifs */
+.tabs{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px;margin:28px 0 24px}
+.tabs button{min-height:44px;padding:0 22px;border-radius:999px;border:0;background:transparent;color:var(--muted);font:600 15px Inter,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgb(0 0 0 / .08)}
+.prices{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.price{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:6px}
+.price.top{border:2px solid var(--accent)}
+.price .tag{align-self:flex-start;background:var(--accent);color:var(--accent-ink);font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;margin-bottom:6px}
+.amount{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:850;font-size:clamp(38px,5vw,46px);line-height:1.1;white-space:nowrap}
+.amount small{font:500 16px Inter,sans-serif;color:var(--muted)}
+.price p{color:var(--muted);font-size:15px}
+.note{color:var(--muted);font-size:14px;margin-top:18px}
+[hidden]{display:none!important}
+
+/* FAQ */
+.faq{margin-top:28px;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font-weight:600;font-size:17px;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:4px;top:14px;font-size:26px;font-weight:400;color:var(--muted)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{color:var(--muted);padding:0 0 22px;max-width:700px}
+
+/* Contact */
+.contact{background:#15161a;color:#ecebe6}
+.contact .lead{color:#a4a5ac}
+.cgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:32px}
+.cbox{background:#1f2025;border:1px solid #33343a;border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.cbox span{font-size:14px;color:#a4a5ac}
+.cbox strong{font-size:clamp(19px,2.6vw,22px);overflow-wrap:anywhere}
+.cbox .row{display:flex;gap:10px;flex-wrap:wrap}
+.cbox .btn-line{border-color:#44454c;color:#ecebe6}
+.cbox .btn-line:hover{border-color:#ecebe6}
+footer{background:#0d0e10;color:#8c8d94;font-size:14px;padding:28px 0}
+footer p+p{margin-top:4px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><i></i>Zacharie</a>
+    <div class="links">
+      <a href="#methode">Méthode</a>
+      <a href="#tarifs">Tarifs</a>
+      <a href="#faq">Questions</a>
+      <a class="btn btn-main" href="#contact">Réserver</a>
+    </div>
+  </div>
+</nav>
+
+<main id="top">
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <div class="me"><img src="photo.jpg" alt="Portrait de Zacharie" width="300" height="300"><div><b>Zacharie</b><span>Professeur d'échecs · 2002 Elo en parties lentes</span></div></div>
+      <h1>Des cours d'échecs pour mieux jouer, et prendre plus de plaisir.</h1>
+      <p class="lead">Je suis Zacharie. J'accompagne les joueurs loisir, du tout premier coup jusqu'à 1600 Elo, chez vous dans le 15e ou en visio.</p>
+      <div class="cta">
+        <a class="btn btn-main" href="#contact">Réserver un cours</a>
+        <a class="btn btn-line" href="#tarifs">Voir les tarifs</a>
+      </div>
+      <div class="facts">
+        <div><b>2002 Elo</b> en parties lentes</div>
+        <div><b>À domicile</b> à Paris 15e</div>
+        <div><b>En visio</b> où que vous soyez</div>
+      </div>
+    </div>
+
+    <div class="puzzle">
+      <div class="p-head"><h3>Le problème du jour</h3><span>À vous de jouer</span></div>
+      <p class="p-hint">Un nouveau problème chaque jour, proposé par Lichess.</p>
+      <div class="frame"><iframe src="https://lichess.org/training/frame?theme=blue&amp;bg=system&amp;pieceSet=cburnett" title="Problème d'échecs du jour sur Lichess" loading="lazy" allowtransparency="true"></iframe></div>
+      <p class="p-msg">Le problème ne s'affiche pas ? <a href="https://lichess.org/training/daily" target="_blank" rel="noopener">Ouvrez-le sur Lichess</a>.</p>
+    </div>
+  </section>
+</div>
+
+<section class="band" id="pour-qui">
+  <div class="wrap">
+    <h2>Pour qui ?</h2>
+    <p class="lead">Pour tous ceux qui jouent par plaisir. Pas besoin d'objectif de compétition : l'envie de mieux comprendre ce qui se passe sur l'échiquier suffit.</p>
+    <div class="cards">
+      <div class="card"><div class="ic">♟&#xFE0E;</div><h3>Vous débutez</h3><p>Les règles, les premiers réflexes, et comment ne plus perdre sa dame au cinquième coup.</p></div>
+      <div class="card"><div class="ic">♞&#xFE0E;</div><h3>Vous jouez déjà</h3><p>Vous jouez en ligne ou entre amis et vous voulez passer un cap, jusqu'à environ 1600 Elo.</p></div>
+      <div class="card"><div class="ic">♛&#xFE0E;</div><h3>À plusieurs</h3><p>Entre amis ou en famille, en petit groupe de 2 à 3 personnes en visio.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="methode">
+  <div class="wrap">
+    <h2>Ma méthode</h2>
+    <p class="lead">Chaque cours part de vous : votre niveau, vos parties, ce que vous avez envie d'apprendre.</p>
+    <div class="steps">
+      <div class="step"><small>Étape 1</small><div><h3>Faire le point</h3><p>On commence par une partie ou quelques positions pour voir où vous en êtes et ce que vous attendez des cours.</p></div></div>
+      <div class="step"><small>Étape 2</small><div><h3>Apprendre de vos parties</h3><p>On analyse ensemble vos propres parties pour comprendre vos erreurs, plutôt que de réciter de la théorie.</p></div></div>
+      <div class="step"><small>Étape 3</small><div><h3>Des bases solides</h3><p>Tactique, ouvertures simples et comprises, finales essentielles : ce qui fait vraiment gagner des parties à ce niveau.</p></div></div>
+      <div class="step"><small>Étape 4</small><div><h3>Progresser entre les cours</h3><p>Des exercices adaptés à votre niveau pour continuer à avancer d'une séance à l'autre.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tarifs">
+  <div class="wrap">
+    <h2>Tarifs</h2>
+    <p class="lead">Des cours d'une heure, individuels ou en petit groupe.</p>
+    <div class="tabs" role="tablist" aria-label="Format des cours">
+      <button role="tab" id="t-dom" aria-selected="true" aria-controls="p-dom">À domicile</button>
+      <button role="tab" id="t-vis" aria-selected="false" aria-controls="p-vis">En visio</button>
+    </div>
+    <div class="prices" id="p-dom" role="tabpanel" aria-labelledby="t-dom">
+      <div class="price"><h3>Cours à l'unité</h3><div class="amount">55 €<small> / heure</small></div><p>Chez vous, à Paris 15e.</p></div>
+      <div class="price"><h3>Forfait 10 heures</h3><div class="amount">500 €</div><p>Soit 50 € l'heure au lieu de 55 €.</p></div>
+      <div class="price top"><span class="tag">Le plus avantageux</span><h3>Forfait 20 heures</h3><div class="amount">900 €</div><p>Soit 45 € l'heure au lieu de 55 €.</p></div>
+    </div>
+    <div class="prices" id="p-vis" role="tabpanel" aria-labelledby="t-vis" hidden>
+      <div class="price"><h3>Cours individuel</h3><div class="amount">40 €<small> / heure</small></div><p>Depuis chez vous, sur ordinateur.</p></div>
+      <div class="price top"><span class="tag">À plusieurs</span><h3>Petit groupe, 2 à 3 personnes</h3><div class="amount">20 €<small> / heure / pers.</small></div><p>Idéal entre amis ou en famille.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="faq">
+  <div class="wrap">
+    <h2>Questions fréquentes</h2>
+    <div class="faq">
+      <details><summary>Faut-il déjà savoir jouer ?</summary><p>Non. J'accompagne aussi bien les grands débutants que les joueurs qui ont déjà quelques années de parties derrière eux, jusqu'à environ 1600 Elo.</p></details>
+      <details><summary>Où ont lieu les cours à domicile ?</summary><p>Chez vous, à Paris 15e.</p></details>
+      <details><summary>Les forfaits valent-ils aussi pour la visio ?</summary><p>Les forfaits de 10 et 20 heures concernent les cours à domicile. En visio, le cours individuel est à 40 € de l'heure.</p></details>
+      <details><summary>Comment marchent les cours en groupe ?</summary><p>Ils ont lieu en visio, de 2 à 3 personnes, à 20 € de l'heure par personne.</p></details>
+      <details><summary>Comment réserver ?</summary><p>Écrivez-moi ou appelez-moi, et on convient ensemble d'un premier créneau.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band contact" id="contact">
+  <div class="wrap">
+    <h2>Réserver un cours</h2>
+    <p class="lead">Écrivez-moi ou appelez-moi pour convenir d'un premier cours.</p>
+    <div class="cgrid">
+      <div class="cbox"><span>E-mail</span><strong>zacharie.g@ik.me</strong>
+        <div class="row"><a class="btn btn-main" href="mailto:zacharie.g@ik.me?subject=Cours%20d'%C3%A9checs">Écrire</a><button class="btn btn-line" type="button" data-copy="zacharie.g@ik.me">Copier</button></div></div>
+      <div class="cbox"><span>Téléphone</span><strong>06 18 80 05 94</strong>
+        <div class="row"><a class="btn btn-main" href="tel:+33618800594">Appeler</a><button class="btn btn-line" type="button" data-copy="06 18 80 05 94">Copier</button></div></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© Zacharie — Cours d'échecs, Paris 15e</p>
+    <p>Mentions légales : éditeur Zacharie, zacharie.g@ik.me · Hébergement : GitHub Pages, GitHub, Inc.</p>
+  </div>
+</footer>
+
+<script>
+{
+
+  const tabs=document.querySelectorAll('[role=tab]');
+  tabs.forEach(t=>t.addEventListener('click',()=>{
+    tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);document.getElementById(x.getAttribute('aria-controls')).hidden=!on});
+  }));
+
+  document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copié';}
+    catch(e){b.textContent='Copie impossible';}
+    setTimeout(()=>b.textContent='Copier',1800);
+  }));
+}
+</script>
+</body>
+</html>
