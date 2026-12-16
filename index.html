@@ -67,14 +67,48 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .me b{display:block;font-size:16px}.me span{color:var(--muted);font-size:13.5px;white-space:nowrap}
 /* Puzzle */
 .puzzle{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,2.5vw,24px);box-shadow:0 30px 60px -30px rgb(0 0 0 / .25)}
-.p-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
+.p-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:14px}
 .p-head span{font-size:14px;color:var(--muted);white-space:nowrap}
-.p-hint{color:var(--muted);font-size:15px;margin-bottom:14px}
-.frame{position:relative;width:100%;aspect-ratio:400/444;border-radius:12px;overflow:hidden;background:var(--soft)}
-.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.p-msg{margin-top:12px;font-size:14px;color:var(--muted)}
+.board{width:100%;aspect-ratio:1;border-radius:10px;overflow:hidden;touch-action:none}
+.p-msg{min-height:48px;margin:14px 0 12px;font-size:15px;color:var(--muted)}
+.p-msg.ok{color:var(--ok)}.p-msg.no{color:var(--accent)}.p-msg b{color:var(--ink)}
+.p-actions{display:flex;gap:10px;flex-wrap:wrap}
+.p-actions .btn{min-height:44px;padding:0 18px;font-size:15px}
+.sprites{position:absolute;transform:scale(0);width:0;height:0;overflow:hidden}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
+
+.p-tag{color:var(--muted);font-size:14px;margin:-8px 0 14px}
+.p-head span a{color:var(--accent)}
+.p-more{display:inline-block;margin-top:16px;font-weight:600;color:var(--accent);text-decoration:none}
+.g-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.g-count{font-weight:600;color:var(--ok);white-space:nowrap}
+.g-filter{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 22px}
+.g-filter button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font:600 15px Inter,sans-serif;cursor:pointer}
+.g-filter button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gallery{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))}
+@media(max-width:600px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.g-card{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 10px 12px;cursor:pointer;color:var(--ink);font:inherit;transition:transform .15s,border-color .15s}
+.g-card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.g-board{width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden;pointer-events:none;background:var(--soft)}
+.g-title{font-weight:600;font-size:15px;line-height:1.25;margin-top:4px}
+.g-meta{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.g-meta i{font-style:normal;color:var(--ok);font-weight:700;visibility:hidden}
+.g-card.solved .g-meta i{visibility:visible}
+.g-card.solved{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.live{margin-top:28px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;display:grid;gap:18px}
+@media(min-width:900px){.live{grid-template-columns:1fr auto;align-items:end}}
+.live p{color:var(--muted);margin-top:6px}
+.live-form{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.live-form label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted);font-weight:500}
+.live-form select{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 16px Inter,sans-serif;padding:0 12px}
+.live-msg{grid-column:1/-1;font-size:14px;margin:0!important}
+.live-msg:empty{display:none}
+@media(prefers-reduced-motion:reduce){.g-card{transition:none}}
+.g-toggle{margin-top:22px;gap:10px}
+.g-toggle::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.g-toggle[aria-expanded=true]::after{transform:rotate(-135deg) translateX(-2px)}
+#gBody{margin-top:4px}
 /* Pour qui */
 .cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:36px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px}
@@ -143,6 +177,416 @@ footer p+p{margin-top:4px}
 }
 @media(prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}.mbar{transition:none}}
 </style>
+<style>/* cm-chessboard (MIT, Stefan Haack) */
+.cm-chessboard .board.input-enabled .square {
+  cursor: pointer; }
+
+.cm-chessboard .coordinates, .cm-chessboard .markers-layer, .cm-chessboard .pieces-layer, .cm-chessboard .markers-top-layer {
+  pointer-events: none; }
+
+.cm-chessboard-content .list-inline {
+  padding-left: 0;
+  list-style: none; }
+
+.cm-chessboard-content .list-inline-item {
+  display: inline-block; }
+  .cm-chessboard-content .list-inline-item:not(:last-child) {
+    margin-right: 1rem; }
+
+.cm-chessboard-content .list-inline {
+  padding-left: 0;
+  list-style: none; }
+
+.cm-chessboard-content .list-inline-item {
+  display: inline-block; }
+  .cm-chessboard-content .list-inline-item:not(:last-child) {
+    margin-right: 1rem; }
+
+.cm-chessboard-accessibility.visually-hidden {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0; }
+
+.cm-chessboard-accessibility button:disabled,
+.cm-chessboard-accessibility button:disabled:hover {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none; }
+
+.cm-chessboard.default .board .square.white {
+  fill: #ecdab9; }
+
+.cm-chessboard.default .board .square.black {
+  fill: #c5a076; }
+
+.cm-chessboard.default.border-type-thin .board .border {
+  stroke: #c5a076;
+  stroke-width: 0.7%;
+  fill: #c5a076; }
+
+.cm-chessboard.default.border-type-none .board .border {
+  stroke: #c5a076;
+  stroke-width: 0;
+  fill: #c5a076; }
+
+.cm-chessboard.default.border-type-frame .board .border {
+  fill: #ecdab9;
+  stroke: none; }
+
+.cm-chessboard.default.border-type-frame .board .border-inner {
+  fill: #c5a076;
+  stroke: #c5a076;
+  stroke-width: 0.7%; }
+
+.cm-chessboard.default .coordinates {
+  pointer-events: none;
+  user-select: none; }
+  .cm-chessboard.default .coordinates .coordinate {
+    fill: #b5936d;
+    font-size: 7px;
+    cursor: default; }
+    .cm-chessboard.default .coordinates .coordinate.black {
+      fill: #eeddbf; }
+    .cm-chessboard.default .coordinates .coordinate.white {
+      fill: #b5936d; }
+
+.cm-chessboard.default-contrast .board .square.white {
+  fill: #ecdab9; }
+
+.cm-chessboard.default-contrast .board .square.black {
+  fill: #c5a076; }
+
+.cm-chessboard.default-contrast.border-type-thin .board .border {
+  stroke: #c5a076;
+  stroke-width: 0.7%;
+  fill: #c5a076; }
+
+.cm-chessboard.default-contrast.border-type-none .board .border {
+  stroke: #c5a076;
+  stroke-width: 0;
+  fill: #c5a076; }
+
+.cm-chessboard.default-contrast.border-type-frame .board .border {
+  fill: #ecdab9;
+  stroke: none; }
+
+.cm-chessboard.default-contrast.border-type-frame .board .border-inner {
+  fill: #c5a076;
+  stroke: #c5a076;
+  stroke-width: 0.7%; }
+
+.cm-chessboard.default-contrast .coordinates {
+  pointer-events: none;
+  user-select: none; }
+  .cm-chessboard.default-contrast .coordinates .coordinate {
+    fill: #b5936d;
+    font-size: 7px;
+    cursor: default; }
+    .cm-chessboard.default-contrast .coordinates .coordinate.black {
+      fill: #333; }
+    .cm-chessboard.default-contrast .coordinates .coordinate.white {
+      fill: #333; }
+
+.cm-chessboard.green .board .square.white {
+  fill: #E0DDCC; }
+
+.cm-chessboard.green .board .square.black {
+  fill: #4c946a; }
+
+.cm-chessboard.green.border-type-thin .board .border {
+  stroke: #4c946a;
+  stroke-width: 0.7%;
+  fill: #4c946a; }
+
+.cm-chessboard.green.border-type-none .board .border {
+  stroke: #4c946a;
+  stroke-width: 0;
+  fill: #4c946a; }
+
+.cm-chessboard.green.border-type-frame .board .border {
+  fill: #E0DDCC;
+  stroke: none; }
+
+.cm-chessboard.green.border-type-frame .board .border-inner {
+  fill: #4c946a;
+  stroke: #4c946a;
+  stroke-width: 0.7%; }
+
+.cm-chessboard.green .coordinates {
+  pointer-events: none;
+  user-select: none; }
+  .cm-chessboard.green .coordinates .coordinate {
+    fill: #468862;
+    font-size: 7px;
+    cursor: default; }
+    .cm-chessboard.green .coordinates .coordinate.black {
+      fill: #e2e0d0; }
+    .cm-chessboard.green .coordinates .coordinate.white {
+      fill: #468862; }
+
+.cm-chessboard.blue .board .square.white {
+  fill: #d8ecfb; }
+
+.cm-chessboard.blue .board .square.black {
+  fill: #86afcf; }
+
+.cm-chessboard.blue.border-type-thin .board .border {
+  stroke: #86afcf;
+  stroke-width: 0.7%;
+  fill: #86afcf; }
+
+.cm-chessboard.blue.border-type-none .board .border {
+  stroke: #86afcf;
+  stroke-width: 0;
+  fill: #86afcf; }
+
+.cm-chessboard.blue.border-type-frame .board .border {
+  fill: #d8ecfb;
+  stroke: none; }
+
+.cm-chessboard.blue.border-type-frame .board .border-inner {
+  fill: #86afcf;
+  stroke: #86afcf;
+  stroke-width: 0.7%; }
+
+.cm-chessboard.blue .coordinates {
+  pointer-events: none;
+  user-select: none; }
+  .cm-chessboard.blue .coordinates .coordinate {
+    fill: #7ba1be;
+    font-size: 7px;
+    cursor: default; }
+    .cm-chessboard.blue .coordinates .coordinate.black {
+      fill: #dbeefb; }
+    .cm-chessboard.blue .coordinates .coordinate.white {
+      fill: #7ba1be; }
+
+.cm-chessboard.chess-club .board .square.white {
+  fill: #E6D3B1; }
+
+.cm-chessboard.chess-club .board .square.black {
+  fill: #AF6B3F; }
+
+.cm-chessboard.chess-club.border-type-thin .board .border {
+  stroke: #692e2b;
+  stroke-width: 0.7%;
+  fill: #AF6B3F; }
+
+.cm-chessboard.chess-club.border-type-none .board .border {
+  stroke: #692e2b;
+  stroke-width: 0;
+  fill: #AF6B3F; }
+
+.cm-chessboard.chess-club.border-type-frame .board .border {
+  fill: #692e2b;
+  stroke: none; }
+
+.cm-chessboard.chess-club.border-type-frame .board .border-inner {
+  fill: #AF6B3F;
+  stroke: #692e2b;
+  stroke-width: 0.7%; }
+
+.cm-chessboard.chess-club .coordinates {
+  pointer-events: none;
+  user-select: none; }
+  .cm-chessboard.chess-club .coordinates .coordinate {
+    fill: #E6D3B1;
+    font-size: 7px;
+    cursor: default; }
+    .cm-chessboard.chess-club .coordinates .coordinate.black {
+      fill: #E6D3B1; }
+    .cm-chessboard.chess-club .coordinates .coordinate.white {
+      fill: #AF6B3F; }
+
+.cm-chessboard.chessboard-js .board .square.white {
+  fill: #f0d9b5; }
+
+.cm-chessboard.chessboard-js .board .square.black {
+  fill: #b58863; }
+
+.cm-chessboard.chessboard-js.border-type-thin .board .border {
+  stroke: #404040;
+  stroke-width: 0.7%;
+  fill: #b58863; }
+
+.cm-chessboard.chessboard-js.border-type-none .board .border {
+  stroke: #404040;
+  stroke-width: 0;
+  fill: #b58863; }
+
+.cm-chessboard.chessboard-js.border-type-frame .board .border {
+  fill: #f0d9b5;
+  stroke: none; }
+
+.cm-chessboard.chessboard-js.border-type-frame .board .border-inner {
+  fill: #b58863;
+  stroke: #404040;
+  stroke-width: 0.7%; }
+
+.cm-chessboard.chessboard-js .coordinates {
+  pointer-events: none;
+  user-select: none; }
+  .cm-chessboard.chessboard-js .coordinates .coordinate {
+    fill: #404040;
+    font-size: 7px;
+    cursor: default; }
+    .cm-chessboard.chessboard-js .coordinates .coordinate.black {
+      fill: #f0d9b5; }
+    .cm-chessboard.chessboard-js .coordinates .coordinate.white {
+      fill: #b58863; }
+
+.cm-chessboard.black-and-white .board .square.white {
+  fill: #ffffff; }
+
+.cm-chessboard.black-and-white .board .square.black {
+  fill: #9c9c9c; }
+
+.cm-chessboard.black-and-white.border-type-thin .board .border {
+  stroke: #9c9c9c;
+  stroke-width: 0.7%;
+  fill: #9c9c9c; }
+
+.cm-chessboard.black-and-white.border-type-none .board .border {
+  stroke: #9c9c9c;
+  stroke-width: 0;
+  fill: #9c9c9c; }
+
+.cm-chessboard.black-and-white.border-type-frame .board .border {
+  fill: #ffffff;
+  stroke: none; }
+
+.cm-chessboard.black-and-white.border-type-frame .board .border-inner {
+  fill: #9c9c9c;
+  stroke: #9c9c9c;
+  stroke-width: 0.7%; }
+
+.cm-chessboard.black-and-white .coordinates {
+  pointer-events: none;
+  user-select: none; }
+  .cm-chessboard.black-and-white .coordinates .coordinate {
+    fill: #909090;
+    font-size: 7px;
+    cursor: default; }
+    .cm-chessboard.black-and-white .coordinates .coordinate.black {
+      fill: white; }
+    .cm-chessboard.black-and-white .coordinates .coordinate.white {
+      fill: #909090; }
+
+/* Keyboard focus indicator for accessibility */
+.cm-chessboard .keyboard-focus-indicator .keyboard-focus {
+  fill: none;
+  stroke: #0066cc;
+  stroke-width: 3px;
+  pointer-events: none; }
+
+.cm-chessboard .keyboard-focus-indicator .keyboard-from-square {
+  fill: rgba(0, 102, 204, 0.3);
+  stroke: #0066cc;
+  stroke-width: 2px;
+  pointer-events: none; }
+
+/* High contrast focus indicator */
+.cm-chessboard:focus {
+  outline: 2px solid #0066cc;
+  outline-offset: 2px; }
+
+.cm-chessboard .markers {
+  pointer-events: none;
+}
+.cm-chessboard .markers .marker.marker-frame {
+  stroke: black;
+  stroke-width: 1.8px;
+  opacity: 0.5;
+}
+.cm-chessboard .markers .marker.marker-frame-primary, .cm-chessboard .markers .marker.marker-frame-info {
+  stroke: blue;
+  stroke-width: 1.8px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-frame-danger {
+  stroke: red;
+  stroke-width: 1.8px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-frame-warning {
+  stroke: orange;
+  stroke-width: 1.8px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-circle {
+  stroke: black;
+  stroke-width: 3px;
+  opacity: 0.3;
+}
+.cm-chessboard .markers .marker.marker-circle-primary {
+  stroke: blue;
+  stroke-width: 3px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-circle-info {
+  stroke: blue;
+  stroke-width: 3px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-circle-info-filled {
+  stroke: blue;
+  fill: blue;
+  stroke-width: 3px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-circle-danger {
+  stroke: red;
+  stroke-width: 3px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-circle-danger-filled {
+  stroke: red;
+  fill: red;
+  stroke-width: 3px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-circle-warning {
+  stroke: orange;
+  stroke-width: 3px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-circle-warning-filled {
+  stroke: orange;
+  fill: orange;
+  stroke-width: 3px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-circle-success {
+  stroke: green;
+  stroke-width: 3px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-circle-success-filled {
+  stroke: green;
+  fill: green;
+  stroke-width: 3px;
+  opacity: 0.4;
+}
+.cm-chessboard .markers .marker.marker-square {
+  fill: black;
+  opacity: 0.11;
+}
+.cm-chessboard .markers .marker.marker-dot {
+  fill: black;
+  opacity: 0.2;
+}
+.cm-chessboard .markers .marker.marker-bevel {
+  fill: black;
+  opacity: 0.2;
+}
+
+
+</style>
 </head>
 <body>
 
@@ -150,6 +594,7 @@ footer p+p{margin-top:4px}
   <div class="wrap">
     <a class="me" href="#top"><img src="photo.jpg" alt="Portrait de Zacharie" width="300" height="300"><div><b>Zacharie</b><span>2002 Elo en parties lentes</span></div></a>
     <div class="links">
+      <a href="#problemes">Problèmes</a>
       <a href="#methode">Méthode</a>
       <a href="#tarifs">Tarifs</a>
       <a href="#faq">Questions</a>
@@ -175,14 +620,52 @@ footer p+p{margin-top:4px}
       </div>
     </div>
 
-    <div class="puzzle">
-      <div class="p-head"><h3>Le problème du jour</h3><span>À vous de jouer</span></div>
-      <p class="p-hint">Un nouveau problème chaque jour, proposé par Lichess.</p>
-      <div class="frame"><iframe src="https://lichess.org/training/frame?theme=blue&amp;bg=system&amp;pieceSet=cburnett" title="Problème d'échecs du jour sur Lichess" loading="lazy" allowtransparency="true"></iframe></div>
-      <p class="p-msg">Le problème ne s'affiche pas ? <a href="https://lichess.org/training/daily" target="_blank" rel="noopener">Ouvrez-le sur Lichess</a>.</p>
+    <div class="puzzle" id="jouer" aria-label="Problème d'échecs interactif">
+      <div class="p-head"><h3 id="pTitle">À vous de jouer</h3><span id="pCount"></span></div>
+      <p class="p-tag" id="pTag"></p>
+      <div class="board" id="board"></div>
+      <p class="p-msg" id="pMsg" aria-live="polite"></p>
+      <div class="p-actions">
+        <button class="btn btn-line" id="hintBtn" type="button">Un indice</button>
+        <button class="btn btn-line" id="resetBtn" type="button">Recommencer</button>
+        <button class="btn btn-main" id="nextBtn" type="button" hidden>Problème suivant</button>
+      </div>
+      <a class="p-more" href="#problemes">Voir toute la galerie de problèmes →</a>
     </div>
   </section>
 </div>
+
+
+<section class="band alt" id="problemes">
+  <div class="wrap reveal">
+    <div class="g-head">
+      <div><h2>La galerie de problèmes</h2>
+      <p class="lead">Des grands classiques du mat, du plus simple au plus rusé. Touchez un problème pour le jouer.</p></div>
+      <p class="g-count" id="gCount"></p>
+    </div>
+    <button class="btn btn-line g-toggle" id="gToggle" type="button" aria-expanded="false" aria-controls="gBody">Afficher les 25 problèmes</button>
+    <div id="gBody" hidden>
+    <div class="g-filter" role="group" aria-label="Filtrer les problèmes">
+      <button type="button" data-f="all" aria-pressed="true">Tous</button>
+      <button type="button" data-f="1" aria-pressed="false">Mat en 1</button>
+      <button type="button" data-f="2" aria-pressed="false">Mat en 2</button>
+      <button type="button" data-f="b" aria-pressed="false">Les noirs jouent</button>
+      <button type="button" data-f="todo" aria-pressed="false">À résoudre</button>
+    </div>
+    <div class="gallery" id="gallery"></div>
+    <div class="live">
+      <div><h3>Encore plus de problèmes, en direct</h3>
+      <p>Un problème tiré au hasard parmi les millions de la base publique de Lichess.</p></div>
+      <div class="live-form">
+        <label>Thème<select id="liveTheme"><option value="mateIn1">Mat en 1</option><option value="mateIn2">Mat en 2</option><option value="short">Tactique courte</option><option value="mix">Au hasard</option></select></label>
+        <label>Niveau<select id="liveLevel"><option value="easiest">Très facile</option><option value="easier">Facile</option><option value="normal" selected>Moyen</option><option value="harder">Difficile</option></select></label>
+        <button class="btn btn-main" id="liveBtn" type="button">Charger un problème</button>
+      </div>
+      <p class="live-msg" id="liveMsg" aria-live="polite"></p>
+    </div>
+    </div>
+  </div>
+</section>
 
 <section class="band" id="pour-qui">
   <div class="wrap reveal">
@@ -258,6 +741,237 @@ footer p+p{margin-top:4px}
 
 <div class="mbar" id="mbar"><a class="btn btn-line" href="#tarifs">Tarifs</a><a class="btn btn-main" href="#contact">Réserver</a></div>
 
+<div class="sprites" id="cm-chessboard-sprite" aria-hidden="true"><!--
+
+LICENSE
+=======
+
+Chess pieces
+~~~~~~~~~~~~
+
+The chess pieces in this sprite are copies from Wikimedia Commons
+https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces/Standard
+
+License: Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Authors:
+- https://en.wikipedia.org/wiki/User:Cburnett
+- https://en.wikipedia.org/wiki/User:Rfc1394
+
+modified by shaack (https://shaack.com) for the usage in cm-chessboard.
+https://github.com/shaack/cm-chessboard
+
+-->
+<svg width="40px" height="40px" viewBox="0 0 40 40" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>cm-chessboard pieces and markers sprite</title>
+    <desc>Chess pieces and markers for the cm-chessboard (https://shaack.com/projekte/cm-chessboard/).</desc>
+
+    <g id="wk" stroke-linecap="round" stroke-linejoin="round" transform="translate(5.000000, 5.000000)" stroke="#000000"
+       stroke-width="1.5">
+        <line x1="15" y1="4.96764706" x2="15" y2="0" id="Shape"/>
+        <line x1="12.8571429" y1="1.76470588" x2="17.1428571" y2="1.76470588" id="Shape"/>
+        <path d="M17.5714286,7.5 C17.5714286,7.5 16.7142857,5.29411765 15,5.29411765 C13.2857143,5.29411765 12.4285714,7.5 12.4285714,7.5 C11.1428571,10.1470588 15,16.7647059 15,16.7647059 C15,16.7647059 18.8571429,10.1470588 17.5714286,7.5 Z"
+              id="Shape" fill="#FFFFFF"/>
+        <path d="M5.57142857,27.3529412 C10.2857143,30.4411765 18.8571429,30.4411765 23.5714286,27.3529412 L23.5714286,21.1764706 C23.5714286,21.1764706 31.2857143,17.2058824 28.7142857,11.9117647 C25.2857143,6.17647059 17.1428571,8.82352941 15,15.4411765 L15,18.5294118 L15,15.4411765 C12,8.82352941 3.85714286,6.17647059 1.28571429,11.9117647 C-1.28571429,17.2058824 5.57142857,20.7352941 5.57142857,20.7352941 L5.57142857,27.3529412 Z"
+              id="Shape" fill="#FFFFFF"/>
+        <path d="M5.57142857,21.1764706 C10.2857143,18.5294118 18.8571429,18.5294118 23.5714286,21.1764706" id="Shape"
+              fill-opacity="0" fill="#000000"/>
+        <path d="M5.57142857,24.2647059 C10.2857143,21.6176471 18.8571429,21.6176471 23.5714286,24.2647059" id="Shape"
+              fill-opacity="0" fill="#000000" stroke-linecap="square"/>
+        <path d="M5.57142857,27.3529412 C10.2857143,24.7058824 18.8571429,24.7058824 23.5714286,27.3529412" id="Shape"
+              fill-opacity="0" fill="#000000"/>
+    </g>
+    <g id="wq" stroke-linecap="round" stroke-linejoin="round" transform="translate(4.000000, 5.000000)" stroke="#000000"
+       stroke-width="1.5">
+        <path d="M3.45945946,6.2 C3.45945946,7.17833299 2.68503308,7.97142857 1.72972973,7.97142857 C0.774426379,7.97142857 0,7.17833299 0,6.2 C0,5.22166701 0.774426379,4.42857143 1.72972973,4.42857143 C2.68503308,4.42857143 3.45945946,5.22166701 3.45945946,6.2 Z"
+              id="Shape" fill="#FFFFFF"/>
+        <path d="M17.7297297,2.21428571 C17.7297297,3.1926187 16.9553034,3.98571429 16,3.98571429 C15.0446966,3.98571429 14.2702703,3.1926187 14.2702703,2.21428571 C14.2702703,1.23595273 15.0446966,0.442857143 16,0.442857143 C16.9553034,0.442857143 17.7297297,1.23595273 17.7297297,2.21428571 Z"
+              id="Shape" fill="#FFFFFF"/>
+        <path d="M32,6.2 C32,7.17833299 31.2255736,7.97142857 30.2702703,7.97142857 C29.3149669,7.97142857 28.5405405,7.17833299 28.5405405,6.2 C28.5405405,5.22166701 29.3149669,4.42857143 30.2702703,4.42857143 C31.2255736,4.42857143 32,5.22166701 32,6.2 Z"
+              id="Shape" fill="#FFFFFF"/>
+        <path d="M10.3783784,3.1 C10.3783784,4.07833299 9.603952,4.87142857 8.64864865,4.87142857 C7.6933453,4.87142857 6.91891892,4.07833299 6.91891892,3.1 C6.91891892,2.12166701 7.6933453,1.32857143 8.64864865,1.32857143 C9.603952,1.32857143 10.3783784,2.12166701 10.3783784,3.1 Z"
+              id="Shape" fill="#FFFFFF"/>
+        <path d="M25.0810811,3.54285714 C25.0810811,4.52119013 24.3066547,5.31428571 23.3513514,5.31428571 C22.396048,5.31428571 21.6216216,4.52119013 21.6216216,3.54285714 C21.6216216,2.56452416 22.396048,1.77142857 23.3513514,1.77142857 C24.3066547,1.77142857 25.0810811,2.56452416 25.0810811,3.54285714 Z"
+              id="Shape" fill="#FFFFFF"/>
+        <path d="M4.32432432,18.6 C11.6756757,17.2714286 22.4864865,17.2714286 27.6756757,18.6 L29.4054054,7.97142857 L23.3513514,17.7142857 L23.3513514,5.31428571 L18.5945946,17.2714286 L16,3.98571429 L13.4054054,17.2714286 L8.64864865,4.87142857 L8.64864865,17.7142857 L2.59459459,7.97142857 L4.32432432,18.6 Z"
+              id="Shape" fill="#FFFFFF"/>
+        <path d="M4.32432432,18.6 C4.32432432,20.3714286 5.62162162,20.3714286 6.48648649,22.1428571 C7.35135135,23.4714286 7.35135135,23.0285714 6.91891892,25.2428571 C5.62162162,26.1285714 5.62162162,27.4571429 5.62162162,27.4571429 C4.32432432,28.7857143 6.05405405,29.6714286 6.05405405,29.6714286 C11.6756757,30.5571429 20.3243243,30.5571429 25.9459459,29.6714286 C25.9459459,29.6714286 27.2432432,28.7857143 25.9459459,27.4571429 C25.9459459,27.4571429 26.3783784,26.1285714 25.0810811,25.2428571 C24.6486486,23.0285714 24.6486486,23.4714286 25.5135135,22.1428571 C26.3783784,20.3714286 27.6756757,20.3714286 27.6756757,18.6 C20.3243243,17.2714286 11.6756757,17.2714286 4.32432432,18.6 Z"
+              id="Shape" fill="#FFFFFF"/>
+        <path d="M6.48648649,22.1428571 C9.51351351,21.2571429 22.4864865,21.2571429 25.5135135,22.1428571" id="Shape"/>
+        <path d="M6.91891892,25.2428571 C12.1081081,24.3571429 19.8918919,24.3571429 25.0810811,25.2428571" id="Shape"/>
+    </g>
+    <g id="wb" stroke-linecap="round" stroke-linejoin="round" transform="translate(6.000000, 5.000000)" stroke="#000000"
+       stroke-width="1.5">
+        <g id="Group" fill="#FFFFFF">
+            <path d="M2.54545455,27.3529412 C5.42181818,26.4970588 11.1236364,27.7323529 14,25.5882353 C16.8763636,27.7323529 22.5781818,26.4970588 25.4545455,27.3529412 C25.4545455,27.3529412 26.8545455,27.8294118 28,29.1176471 C27.4230303,29.9735294 26.6,29.9911765 25.4545455,29.5588235 C22.5781818,28.7029412 16.8763636,29.9647059 14,28.6764706 C11.1236364,29.9647059 5.42181818,28.7029412 2.54545455,29.5588235 C1.39660606,29.9911765 0.574424242,29.9735294 0,29.1176471 C1.14884848,27.4058824 2.54545455,27.3529412 2.54545455,27.3529412 Z"
+                  id="Shape"/>
+            <path d="M7.63636364,23.8235294 C9.75757576,26.0294118 18.2424242,26.0294118 20.3636364,23.8235294 C20.7878788,22.5 20.3636364,22.0588235 20.3636364,22.0588235 C20.3636364,19.8529412 18.2424242,18.5294118 18.2424242,18.5294118 C22.9090909,17.2058824 23.3333333,8.38235294 14,4.85294118 C4.66666667,8.38235294 5.09090909,17.2058824 9.75757576,18.5294118 C9.75757576,18.5294118 7.63636364,19.8529412 7.63636364,22.0588235 C7.63636364,22.0588235 7.21212121,22.5 7.63636364,23.8235294 Z"
+                  id="Shape"/>
+            <path d="M16.1212121,2.64705882 C16.1212121,3.86533401 15.1715131,4.85294118 14,4.85294118 C12.8284869,4.85294118 11.8787879,3.86533401 11.8787879,2.64705882 C11.8787879,1.42878364 12.8284869,0.441176471 14,0.441176471 C15.1715131,0.441176471 16.1212121,1.42878364 16.1212121,2.64705882 Z"
+                  id="Shape"/>
+        </g>
+        <path d="M9.75757576,18.5294118 L18.2424242,18.5294118 M7.63636364,22.0588235 L20.3636364,22.0588235 M14,9.26470588 L14,13.6764706 M11.8787879,11.4705882 L16.1212121,11.4705882"
+              id="Shape"/>
+    </g>
+    <g id="wn" stroke-linecap="round" stroke-linejoin="round" transform="translate(6.000000, 6.000000)"
+       stroke="#000000">
+        <path d="M13.5757576,2.625 C22.4848485,3.5 27.5757576,9.625 27.1515152,28 L7.63636364,28 C7.63636364,20.125 16.1212121,22.3125 14.4242424,9.625"
+              id="Shape" stroke-width="1.5" fill="#FFFFFF"/>
+        <path d="M15.2727273,9.625 C15.5951515,12.17125 10.5636364,16.07375 8.48484848,17.5 C5.93939394,19.25 6.09212121,21.2975 4.24242424,21 C3.35830303,20.1775 5.43878788,18.34 4.24242424,18.375 C3.39393939,18.375 4.40363636,19.45125 3.39393939,20.125 C2.54545455,20.125 -0.00254545455,21 -1.90580876e-06,16.625 C-1.90580876e-06,14.875 5.09090909,6.125 5.09090909,6.125 C5.09090909,6.125 6.69454545,4.4625 6.78787879,3.0625 C6.16848485,2.19275 6.36363636,1.3125 6.36363636,0.4375 C7.21212121,-0.4375 8.90909091,2.625 8.90909091,2.625 L10.6060606,2.625 C10.6060606,2.625 11.2678788,0.882 12.7272727,0 C13.5757576,0 13.5757576,2.625 13.5757576,2.625"
+              id="Shape" stroke-width="1.5" fill="#FFFFFF"/>
+        <path d="M2.96969697,16.1875 C2.96969697,16.4291246 2.77975717,16.625 2.54545455,16.625 C2.31115192,16.625 2.12121212,16.4291246 2.12121212,16.1875 C2.12121212,15.9458754 2.31115192,15.75 2.54545455,15.75 C2.77975717,15.75 2.96969697,15.9458754 2.96969697,16.1875 Z"
+              id="Shape" stroke-width="1.5" fill="#000000"/>
+        <path d="M7.6363543,7.4375 C7.6363543,8.16235779 7.44641868,8.74997112 7.21212121,8.74997112 C6.97782375,8.74997112 6.78788812,8.16235779 6.78788812,7.4375 C6.78788812,6.71264221 6.97782375,6.12502888 7.21212121,6.12502888 C7.44641868,6.12502888 7.6363543,6.71264221 7.6363543,7.4375 L7.6363543,7.4375 Z"
+              id="Shape" stroke-width="1.499967" fill="#000000"
+              transform="translate(7.212121, 7.437500) rotate(30.000728) translate(-7.212121, -7.437500) "/>
+    </g>
+    <g id="wr" stroke-linecap="round" stroke-linejoin="round" transform="translate(9.000000, 8.000000)" stroke="#000000"
+       stroke-width="1.5">
+        <polygon id="Shape" fill="#FFFFFF" points="0 26 22 26 22 23.4 0 23.4"/>
+        <polygon id="Shape" fill="#FFFFFF"
+                 points="2.44444444 23.4 2.44444444 19.9333333 19.5555556 19.9333333 19.5555556 23.4"/>
+        <polyline id="Shape" fill="#FFFFFF"
+                  points="1.62962963 4.33333333 1.62962963 0 4.88888889 0 4.88888889 1.73333333 8.96296296 1.73333333 8.96296296 0 13.037037 0 13.037037 1.73333333 17.1111111 1.73333333 17.1111111 0 20.3703704 0 20.3703704 4.33333333"/>
+        <polyline id="Shape" fill="#FFFFFF"
+                  points="20.3703704 4.33333333 17.9259259 6.93333333 4.07407407 6.93333333 1.62962963 4.33333333"/>
+        <polyline id="Shape" fill="#FFFFFF"
+                  points="17.9259259 6.93333333 17.9259259 17.7666667 4.07407407 17.7666667 4.07407407 6.93333333"/>
+        <polyline id="Shape" fill="#FFFFFF"
+                  points="17.9259259 17.7666667 19.1481481 19.9333333 2.85185185 19.9333333 4.07407407 17.7666667"/>
+        <line x1="1.62962963" y1="4.33333333" x2="20.3703704" y2="4.33333333" id="Shape"/>
+    </g>
+    <g id="wp" transform="translate(10.000000, 9.000000)" fill="#FFFFFF" stroke="#000000" stroke-linecap="round"
+       stroke-width="1.5">
+        <path d="M10,0 C8.15833333,0 6.66666667,1.50129032 6.66666667,3.35483871 C6.66666667,4.10129032 6.90833333,4.78903226 7.31666667,5.35096774 C5.69166667,6.29032258 4.58333333,8.04322581 4.58333333,10.0645161 C4.58333333,11.7670968 5.36666667,13.2851613 6.59166667,14.2832258 C4.09166667,15.1722581 0.416666667,18.9380645 0.416666667,25.5806452 L19.5833333,25.5806452 C19.5833333,18.9380645 15.9083333,15.1722581 13.4083333,14.2832258 C14.6333333,13.2851613 15.4166667,11.7670968 15.4166667,10.0645161 C15.4166667,8.04322581 14.3083333,6.29032258 12.6833333,5.35096774 C13.0916667,4.78903226 13.3333333,4.10129032 13.3333333,3.35483871 C13.3333333,1.50129032 11.8416667,0 10,0 Z"
+              id="Shape"/>
+    </g>
+    <g id="bk" stroke-linecap="round" stroke-linejoin="round" transform="translate(5.000000, 5.000000)"
+       stroke-width="1.5">
+        <line x1="15" y1="4.96764706" x2="15" y2="0" id="Shape" stroke="#000000"/>
+        <path d="M15,16.7647059 C15,16.7647059 18.8571429,10.1470588 17.5714286,7.5 C17.5714286,7.5 16.7142857,5.29411765 15,5.29411765 C13.2857143,5.29411765 12.4285714,7.5 12.4285714,7.5 C11.1428571,10.1470588 15,16.7647059 15,16.7647059"
+              id="Shape" stroke="#000000" fill="#000000"/>
+        <path d="M5.57142857,27.3529412 C10.2857143,30.4411765 18.8571429,30.4411765 23.5714286,27.3529412 L23.5714286,21.1764706 C23.5714286,21.1764706 31.2857143,17.2058824 28.7142857,11.9117647 C25.2857143,6.17647059 17.1428571,8.82352941 15,15.4411765 L15,18.5294118 L15,15.4411765 C12,8.82352941 3.85714286,6.17647059 1.28571429,11.9117647 C-1.28571429,17.2058824 5.57142857,20.7352941 5.57142857,20.7352941 L5.57142857,27.3529412 Z"
+              id="Shape" stroke="#000000" fill="#000000"/>
+        <line x1="12.8571429" y1="1.76470588" x2="17.1428571" y2="1.76470588" id="Shape" stroke="#000000"/>
+        <path d="M23.1428571,20.7352941 C23.1428571,20.7352941 30.4285714,17.2058824 28.3114286,12.2205882 C24.9857143,7.05882353 17.1428571,10.5882353 15,16.3235294 L15.0085714,18.1764706 L15,16.3235294 C12.8571429,10.5882353 4.20514286,7.05882353 1.71171429,12.2205882 C-0.428571429,17.2058824 5.87142857,20.1617647 5.87142857,20.1617647"
+              id="Shape" stroke="#FFFFFF"/>
+        <path d="M5.57142857,21.1764706 C10.2857143,18.5294118 18.8571429,18.5294118 23.5714286,21.1764706 M5.57142857,24.2647059 C10.2857143,21.6176471 18.8571429,21.6176471 23.5714286,24.2647059 M5.57142857,27.3529412 C10.2857143,24.7058824 18.8571429,24.7058824 23.5714286,27.3529412"
+              id="Shape" stroke="#FFFFFF"/>
+    </g>
+    <g id="bq" stroke-linecap="round" stroke-linejoin="round" transform="translate(3.000000, 4.000000)">
+        <g id="Group" fill="#000000">
+            <ellipse id="Oval" cx="2.61538462" cy="6.22222222" rx="2.3974359" ry="2.44444444"/>
+            <ellipse id="Oval" cx="9.58974359" cy="3.55555556" rx="2.3974359" ry="2.44444444"/>
+            <ellipse id="Oval" cx="17" cy="2.66666667" rx="2.3974359" ry="2.44444444"/>
+            <ellipse id="Oval" cx="24.4102564" cy="3.55555556" rx="2.3974359" ry="2.44444444"/>
+            <ellipse id="Oval" cx="31.3846154" cy="6.22222222" rx="2.3974359" ry="2.44444444"/>
+        </g>
+        <path d="M5.23076923,18.6666667 C12.6410256,17.3333333 23.5384615,17.3333333 28.7692308,18.6666667 L30.9487179,7.55555556 L24.4102564,17.7777778 L24.1487179,5.24444444 L19.6153846,17.3333333 L17,4.44444444 L14.3846154,17.3333333 L9.85128205,5.24444444 L9.58974359,17.7777778 L3.05128205,7.55555556 L5.23076923,18.6666667 Z"
+              id="crown" stroke="#000000" stroke-width="1.5" fill="#000000"/>
+        <path d="M5.23076923,18.6666667 C5.23076923,20.4444444 6.53846154,20.4444444 7.41025641,22.2222222 C8.28205128,23.5555556 8.28205128,23.1111111 7.84615385,25.3333333 C6.53846154,26.2222222 6.53846154,27.5555556 6.53846154,27.5555556 C5.23076923,28.8888889 6.97435897,29.7777778 6.97435897,29.7777778 C12.6410256,30.6666667 21.3589744,30.6666667 27.025641,29.7777778 C27.025641,29.7777778 28.3333333,28.8888889 27.025641,27.5555556 C27.025641,27.5555556 27.4615385,26.2222222 26.1538462,25.3333333 C25.7179487,23.1111111 25.7179487,23.5555556 26.5897436,22.2222222 C27.4615385,20.4444444 28.7692308,20.4444444 28.7692308,18.6666667 C21.3589744,17.3333333 12.6410256,17.3333333 5.23076923,18.6666667 Z"
+              id="Shape" stroke="#000000" stroke-width="1.5" fill="#000000"/>
+        <path d="M6.97435897,29.7777778 C13.4672777,32.080866 20.5327223,32.080866 27.025641,29.7777778" id="Shape"
+              stroke="#000000" stroke-width="1.5"/>
+        <path d="M6.97435897,21.3333333 C13.4672777,19.0302452 20.5327223,19.0302452 27.025641,21.3333333" id="Shape"
+              stroke="#FFFFFF" stroke-width="1.5"/>
+        <line x1="8.28205128" y1="23.5555556" x2="25.7179487" y2="23.5555556" id="Shape" stroke="#FFFFFF"
+              stroke-width="1.5"/>
+        <path d="M7.41025641,26.2222222 C13.6372326,28.3241535 20.3627674,28.3241535 26.5897436,26.2222222" id="Shape"
+              stroke="#FFFFFF" stroke-width="1.5"/>
+        <path d="M6.53846154,28.8888889 C13.2948481,31.4031829 20.7051519,31.4031829 27.4615385,28.8888889" id="Shape"
+              stroke="#FFFFFF" stroke-width="1.5"/>
+    </g>
+    <g id="bb" stroke-linecap="round" stroke-linejoin="round" transform="translate(6.000000, 5.000000)"
+       stroke-width="1.5">
+        <g id="Group" fill="#000000" stroke="#000000">
+            <path d="M2.54545455,27.3529412 C5.42181818,26.4970588 11.1236364,27.7323529 14,25.5882353 C16.8763636,27.7323529 22.5781818,26.4970588 25.4545455,27.3529412 C25.4545455,27.3529412 26.8545455,27.8294118 28,29.1176471 C27.4230303,29.9735294 26.6,29.9911765 25.4545455,29.5588235 C22.5781818,28.7029412 16.8763636,29.9647059 14,28.6764706 C11.1236364,29.9647059 5.42181818,28.7029412 2.54545455,29.5588235 C1.39660606,29.9911765 0.574424242,29.9735294 0,29.1176471 C1.14884848,27.4058824 2.54545455,27.3529412 2.54545455,27.3529412 Z"
+                  id="Shape"/>
+            <path d="M7.63636364,23.8235294 C9.75757576,26.0294118 18.2424242,26.0294118 20.3636364,23.8235294 C20.7878788,22.5 20.3636364,22.0588235 20.3636364,22.0588235 C20.3636364,19.8529412 18.2424242,18.5294118 18.2424242,18.5294118 C22.9090909,17.2058824 23.3333333,8.38235294 14,4.85294118 C4.66666667,8.38235294 5.09090909,17.2058824 9.75757576,18.5294118 C9.75757576,18.5294118 7.63636364,19.8529412 7.63636364,22.0588235 C7.63636364,22.0588235 7.21212121,22.5 7.63636364,23.8235294 Z"
+                  id="Shape"/>
+            <path d="M16.1212121,2.64705882 C16.1212121,3.86533401 15.1715131,4.85294118 14,4.85294118 C12.8284869,4.85294118 11.8787879,3.86533401 11.8787879,2.64705882 C11.8787879,1.42878364 12.8284869,0.441176471 14,0.441176471 C15.1715131,0.441176471 16.1212121,1.42878364 16.1212121,2.64705882 Z"
+                  id="Shape"/>
+        </g>
+        <path d="M9.75757576,18.5294118 L18.2424242,18.5294118 M7.63636364,22.0588235 L20.3636364,22.0588235 M14,9.26470588 L14,13.6764706 M11.8787879,11.4705882 L16.1212121,11.4705882"
+              id="Shape" stroke="#FFFFFF"/>
+    </g>
+    <g id="bn" stroke-linecap="round" stroke-linejoin="round" transform="translate(6.000000, 6.000000)">
+        <path d="M13.5757576,2.63636364 C22.4848485,3.51515152 27.5757576,9.66666667 27.1515152,28.1212121 L7.63636364,28.1212121 C7.63636364,20.2121212 16.1212121,22.4090909 14.4242424,9.66666667"
+              id="Shape" stroke="#000000" stroke-width="1.5" fill="#000000"/>
+        <path d="M15.2727273,9.66666667 C15.5951515,12.2239394 10.5636364,16.1433333 8.48484848,17.5757576 C5.93939394,19.3333333 6.09212121,21.389697 4.24242424,21.0909091 C3.35830303,20.2648485 5.43878788,18.4193939 4.24242424,18.4545455 C3.39393939,18.4545455 4.40363636,19.5354545 3.39393939,20.2121212 C2.54545455,20.2121212 -0.00254545455,21.0909091 -1.90580876e-06,16.6969697 C-1.90580876e-06,14.9393939 5.09090909,6.15151515 5.09090909,6.15151515 C5.09090909,6.15151515 6.69454545,4.48181818 6.78787879,3.07575758 C6.16848485,2.20224242 6.36363636,1.31818182 6.36363636,0.439393939 C7.21212121,-0.439393939 8.90909091,2.63636364 8.90909091,2.63636364 L10.6060606,2.63636364 C10.6060606,2.63636364 11.2678788,0.885818182 12.7272727,0 C13.5757576,0 13.5757576,2.63636364 13.5757576,2.63636364"
+              id="Shape" stroke="#000000" stroke-width="1.5" fill="#000000"/>
+        <path d="M2.96969697,16.2575758 C2.96969697,16.5002463 2.77975717,16.6969697 2.54545455,16.6969697 C2.31115192,16.6969697 2.12121212,16.5002463 2.12121212,16.2575758 C2.12121212,16.0149052 2.31115192,15.8181818 2.54545455,15.8181818 C2.77975717,15.8181818 2.96969697,16.0149052 2.96969697,16.2575758 Z"
+              id="Shape" stroke="#FFFFFF" stroke-width="1.5" fill="#FFFFFF"/>
+        <path d="M7.6363543,7.46969697 C7.6363543,8.19769267 7.44641868,8.78784979 7.21212121,8.78784979 C6.97782375,8.78784979 6.78788812,8.19769267 6.78788812,7.46969697 C6.78788812,6.74170127 6.97782375,6.15154415 7.21212121,6.15154415 C7.44641868,6.15154415 7.6363543,6.74170127 7.6363543,7.46969697 L7.6363543,7.46969697 Z"
+              id="Shape" stroke="#FFFFFF" stroke-width="1.499967" fill="#FFFFFF"
+              transform="translate(7.212121, 7.469697) rotate(30.000728) translate(-7.212121, -7.469697) "/>
+        <path d="M15.7393939,2.98787879 L15.3575758,4.26212121 L15.7818182,4.39393939 C18.4545455,5.27272727 20.5757576,6.58212121 22.4848485,10.3257576 C24.3939394,14.0693939 25.2424242,19.3860606 24.8181818,28.1212121 L24.7757576,28.5606061 L26.6848485,28.5606061 L26.7272727,28.1212121 C27.1515152,19.2806061 25.9806061,13.3136364 23.969697,9.36787879 C21.9587879,5.42212121 19.0569697,3.53272727 16.1721212,3.07575758 L15.7393939,2.98787879 Z"
+              id="Shape" fill="#FFFFFF"/>
+    </g>
+    <g id="br" stroke-linecap="round" stroke-linejoin="round" transform="translate(9.000000, 8.000000)">
+        <polygon id="Shape" stroke="#000000" stroke-width="1.5" fill="#000000" points="0 26 22 26 22 23.4 0 23.4"/>
+        <polygon id="Shape" stroke="#000000" stroke-width="1.5" fill="#000000"
+                 points="2.85185185 19.9333333 4.07407407 17.7666667 17.9259259 17.7666667 19.1481481 19.9333333"/>
+        <polygon id="Shape" stroke="#000000" stroke-width="1.5" fill="#000000"
+                 points="2.44444444 23.4 2.44444444 19.9333333 19.5555556 19.9333333 19.5555556 23.4"/>
+        <polygon id="Shape" stroke="#000000" stroke-width="1.5" fill="#000000"
+                 points="4.07407407 17.7666667 4.07407407 6.5 17.9259259 6.5 17.9259259 17.7666667"/>
+        <polygon id="Shape" stroke="#000000" stroke-width="1.5" fill="#000000"
+                 points="4.07407407 6.5 1.62962963 4.33333333 20.3703704 4.33333333 17.9259259 6.5"/>
+        <polygon id="Shape" stroke="#000000" stroke-width="1.5" fill="#000000"
+                 points="1.62962963 4.33333333 1.62962963 0 4.88888889 0 4.88888889 1.73333333 8.96296296 1.73333333 8.96296296 0 13.037037 0 13.037037 1.73333333 17.1111111 1.73333333 17.1111111 0 20.3703704 0 20.3703704 4.33333333"/>
+        <polyline id="Shape" stroke="#FFFFFF"
+                  points="2.44444444 22.9666667 19.5555556 22.9666667 19.5555556 22.9666667"/>
+        <line x1="3.25925926" y1="19.5" x2="18.7407407" y2="19.5" id="Shape" stroke="#FFFFFF"/>
+        <line x1="4.07407407" y1="17.7666667" x2="17.9259259" y2="17.7666667" id="Shape" stroke="#FFFFFF"/>
+        <line x1="4.07407407" y1="6.5" x2="17.9259259" y2="6.5" id="Shape" stroke="#FFFFFF"/>
+        <line x1="1.62962963" y1="4.33333333" x2="20.3703704" y2="4.33333333" id="Shape" stroke="#FFFFFF"/>
+    </g>
+    <g id="bp" transform="translate(10.000000, 8.000000)" fill="#000000" stroke="#000000" stroke-linecap="round"
+       stroke-width="1.5">
+        <path d="M10,0 C8.15833333,0 6.66666667,1.50129032 6.66666667,3.35483871 C6.66666667,4.10129032 6.90833333,4.78903226 7.31666667,5.35096774 C5.69166667,6.29032258 4.58333333,8.04322581 4.58333333,10.0645161 C4.58333333,11.7670968 5.36666667,13.2851613 6.59166667,14.2832258 C4.09166667,15.1722581 0.416666667,18.9380645 0.416666667,25.5806452 L19.5833333,25.5806452 C19.5833333,18.9380645 15.9083333,15.1722581 13.4083333,14.2832258 C14.6333333,13.2851613 15.4166667,11.7670968 15.4166667,10.0645161 C15.4166667,8.04322581 14.3083333,6.29032258 12.6833333,5.35096774 C13.0916667,4.78903226 13.3333333,4.10129032 13.3333333,3.35483871 C13.3333333,1.50129032 11.8416667,0 10,0 Z"
+              id="Shape"/>
+    </g>
+</svg>
+</div>
+<div class="sprites" id="cm-chessboard-markers" aria-hidden="true">
+<!--
+License: Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Author: shaack (https://shaack.com)
+-->
+
+<svg width="40px" height="40px" viewBox="0 0 40 40" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>cm-chessboard markers</title>
+    <desc>Markers for cm-chessboard (https://shaack.com/projekte/cm-chessboard/)</desc>
+    <g id="markerFrame" transform="translate(2.000000, 2.000000)" fill="#000000" fill-opacity="0">
+        <path d="M2.66453526e-15,10.5882353 L2.66453526e-15,2.11764706 C2.66453526e-15,1.41176471 0.176470588,0.882352941 0.529411765,0.529411765 C0.882352941,0.176470588 1.41176471,-2.84217094e-14 2.11764706,-2.84217094e-14 L10.5882353,-2.84217094e-14" id="Path"/>
+        <path d="M25.4117647,36 L25.4117647,27.5294118 C25.4117647,26.8235294 25.5882353,26.2941176 25.9411765,25.9411765 C26.2941176,25.5882353 26.8235294,25.4117647 27.5294118,25.4117647 L36,25.4117647" id="Path" transform="translate(30.705882, 30.705882) rotate(-180.000000) translate(-30.705882, -30.705882) "/>
+        <path d="M0,36 L0,27.5294118 C0,26.8235294 0.176470588,26.2941176 0.529411765,25.9411765 C0.882352941,25.5882353 1.41176471,25.4117647 2.11764706,25.4117647 L10.5882353,25.4117647" id="Path" transform="translate(5.294118, 30.705882) rotate(-90.000000) translate(-5.294118, -30.705882) "/>
+        <path d="M25.4117647,10.5882353 L25.4117647,2.11764706 C25.4117647,1.41176471 25.5882353,0.882352941 25.9411765,0.529411765 C26.2941176,0.176470588 26.8235294,0 27.5294118,0 L36,0" id="Path" transform="translate(30.705882, 5.294118) rotate(-270.000000) translate(-30.705882, -5.294118) "/>
+    </g>
+    <g id="markerCircle" fill="#000000" fill-opacity="0">
+        <circle cx="20" cy="20" r="18"/>
+    </g>
+    <g id="markerCircleFilled">
+        <circle cx="20" cy="20" r="18"/>
+    </g>
+    <g id="markerDot">
+        <circle cx="20" cy="20" r="7"/>
+    </g>
+    <g id="markerBevel">
+        <path d="M-1.77635684e-15,8.8817842e-16 L9,8.8817842e-16 C7.43502116,0.842866191 5.49543951,2.27321471 3.86541703,3.91660579 C2.21006344,5.58553575 0.86967521,7.47275765 -1.77635684e-15,9 L-1.77635684e-15,8.8817842e-16 Z"/>
+        <path d="M30.9995741,0.000425886354 L40.0194705,0.000425886354 C38.4510319,0.843292078 36.5071624,2.2736406 34.8735365,3.91703168 C33.2145234,5.58596164 31.8711719,7.47318354 30.9995741,9.00042589 L30.9995741,0.000425886354 Z" transform="translate(35.509522, 4.500426) rotate(-270.000000) translate(-35.509522, -4.500426) "/>
+        <path d="M30.9995741,31.0004259 L40.0194705,31.0004259 C38.4510319,31.8432921 36.5071624,33.2736406 34.8735365,34.9170317 C33.2145234,36.5859616 31.8711719,38.4731835 30.9995741,40.0004259 L30.9995741,31.0004259 Z" transform="translate(35.509522, 35.500426) rotate(-180.000000) translate(-35.509522, -35.500426) "/>
+        <path d="M-0.000425886354,31.0004259 L9.01947047,31.0004259 C7.45103192,31.8432921 5.50716243,33.2736406 3.87353645,34.9170317 C2.21452335,36.5859616 0.87117192,38.4731835 -0.000425886354,40.0004259 L-0.000425886354,31.0004259 Z" transform="translate(4.509522, 35.500426) rotate(-90.000000) translate(-4.509522, -35.500426) "/>
+    </g>
+    <g id="markerSquare">
+        <rect x="0" y="0" width="40" height="40"/>
+    </g>
+</svg>
+</div>
+
 <footer>
   <div class="wrap">
     <p>© Zacharie — Cours d'échecs, Paris 15e</p>
@@ -287,7 +1001,58 @@ footer p+p{margin-top:4px}
   const mbar=document.getElementById('mbar'),contact=document.getElementById('contact');
   const hideBar=new IntersectionObserver(es=>{es.forEach(e=>mbar.classList.toggle('hide',e.isIntersecting))},{threshold:.15});
   if(contact)hideBar.observe(contact);
+  const gT=document.getElementById('gToggle'),gB=document.getElementById('gBody');
+  function setG(open){gB.hidden=!open;gT.setAttribute('aria-expanded',open);gT.textContent=open?'Replier la galerie':'Afficher les 25 problèmes'}
+  if(gT){gT.addEventListener('click',()=>{const open=gB.hidden;setG(open);if(!open)document.getElementById('problemes').scrollIntoView({block:'start'})});
+    document.querySelectorAll('a[href="#problemes"]').forEach(a=>a.addEventListener('click',()=>setG(true)));}
 }
+</script>
+<script>/* chess.js (BSD-2, Jeff Hlywa) + cm-chessboard (MIT, Stefan Haack) */
+(()=>{var Os=Object.defineProperty;var Ns=(o,t,e)=>t in o?Os(o,t,{enumerable:!0,configurable:!0,writable:!0,value:e}):o[t]=e;var O=(o,t,e)=>Ns(o,typeof t!="symbol"?t+"":t,e);var ge={start:"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",empty:"8/8/8/8/8/8/8/8"},B=class o{constructor(t=ge.empty){this.squares=new Array(64).fill(null),this.setFen(t)}setFen(t=ge.empty){let e=t.replace(/^\s*/,"").replace(/\s*$/,"").split(/\/|\s/);for(let s=0;s<8;s++){let i=e[7-s].replace(/\d/g,r=>{let n=parseInt(r),a="";for(let h=0;h<n;h++)a+="-";return a});for(let r=0;r<8;r++){let n=i.substring(r,r+1),a=null;n!=="-"&&(n.toUpperCase()===n?a=`w${n.toLowerCase()}`:a=`b${n}`),this.squares[s*8+r]=a}}}getFen(){let t=new Array(8).fill("");for(let e=0;e<8;e++){let s=0;for(let i=0;i<8;i++){let r=this.squares[e*8+i];if(!r)s++;else{s>0&&(t[7-e]+=s,s=0);let n=r.substring(0,1),a=r.substring(1,2);n==="w"?t[7-e]+=a.toUpperCase():t[7-e]+=a}}s>0&&(t[7-e]+=s,s=0)}return t.join("/")}getPieces(t=void 0,e=void 0,s=["k","q","r","b","n","p"]){let i=[],r=(n,a)=>s.indexOf(n.name)-s.indexOf(a.name);for(let n=0;n<64;n++){let a=this.squares[n];if(a){let h=a.charAt(1),p=a.charAt(0),f=o.indexToSquare(n);if(e&&e!==h||t&&t!==p)continue;i.push({name:h,type:h,color:p,position:f,square:f})}}return s&&i.sort(r),i}movePiece(t,e){if(!this.squares[o.squareToIndex(t)]){console.warn("no piece on",t);return}this.squares[o.squareToIndex(e)]=this.squares[o.squareToIndex(t)],this.squares[o.squareToIndex(t)]=null}setPiece(t,e){this.squares[o.squareToIndex(t)]=e}getPiece(t){return this.squares[o.squareToIndex(t)]}static squareToIndex(t){let e=o.squareToCoordinates(t);return e[0]+e[1]*8}static indexToSquare(t){return this.coordinatesToSquare([Math.floor(t%8),t/8])}static squareToCoordinates(t){let e=t.charCodeAt(0)-97,s=t.charCodeAt(1)-49;return[e,s]}static coordinatesToSquare(t){let e=String.fromCharCode(t[0]+97),s=String.fromCharCode(t[1]+49);return e+s}toString(){return this.getFen()}clone(){let t=Object.create(o.prototype);return t.squares=this.squares.slice(0),t}};var Me=class{constructor(){this.position=new B,this.orientation=void 0,this.inputWhiteEnabled=!1,this.inputBlackEnabled=!1,this.squareSelectEnabled=!1,this.moveInputCallback=null,this.moveInputAnimate=void 0,this.extensionPoints={},this.moveInputProcess=Promise.resolve()}inputEnabled(){return this.inputWhiteEnabled||this.inputBlackEnabled}invokeExtensionPoints(t,e={}){let s=this.extensionPoints[t],i=Object.assign({},e);i.extensionPoint=t;let r=!0;if(s)for(let n of s)n(i)===!1&&(r=!1);return r}};var Pt="http://www.w3.org/2000/svg",T=class{static createSvg(t=void 0){let e=document.createElementNS(Pt,"svg");return t&&(e.setAttribute("width","100%"),e.setAttribute("height","100%"),t.appendChild(e)),e}static addElement(t,e,s={}){let i=document.createElementNS(Pt,e);e==="use"&&(s["xlink:href"]=s.href);for(let r in s)if(s.hasOwnProperty(r))if(r.indexOf(":")!==-1){let n=r.split(":");i.setAttributeNS("http://www.w3.org/1999/"+n[0],n[1],s[r])}else i.setAttribute(r,s[r]);return t.appendChild(i),i}static removeElement(t){if(!t){console.warn("removeElement, element is",t);return}t.parentNode?t.parentNode.removeChild(t):console.warn(t,"without parentNode")}};var L={positionChanged:"positionChanged",boardChanged:"boardChanged",moveInputToggled:"moveInputToggled",moveInput:"moveInput",beforeRedrawBoard:"beforeRedrawBoard",afterRedrawBoard:"afterRedrawBoard",redrawBoard:"redrawBoard",animation:"animation",destroy:"destroy"},Le=class{constructor(t){this.chessboard=t}registerExtensionPoint(t,e){t===L.redrawBoard&&(console.warn("EXTENSION_POINT.redrawBoard is deprecated, use EXTENSION_POINT.afterRedrawBoard"),t=L.afterRedrawBoard),this.chessboard.state.extensionPoints[t]||(this.chessboard.state.extensionPoints[t]=[]),this.chessboard.state.extensionPoints[t].push(e)}registerMethod(t,e){console.warn("registerMethod is deprecated, just add methods directly to the chessboard instance"),this.chessboard[t]?log.error("method",t,"already exists"):this.chessboard[t]=(...s)=>e.apply(this,s)}};var te=class o{static delegate(t,e,s,i){let r=function(n){let a=n.target.closest(s);a&&this.contains(a)&&i.call(a,n)};return t.addEventListener(e,r),{remove:function(){t.removeEventListener(e,r)}}}static mergeObjects(t,e){let s=i=>i&&typeof i=="object";if(!s(t)||!s(e))return e;for(let i of Object.keys(e))e[i]instanceof Object&&Object.assign(e[i],o.mergeObjects(t[i],e[i]));return Object.assign(t||{},e),t}static createDomElement(t){let e=document.createElement("template");return e.innerHTML=t.trim(),e.content.firstChild}static createTask(){let t,e,s=new Promise(function(i,r){t=i,e=r});return s.resolve=t,s.reject=e,s}static isAbsoluteUrl(t){return t.indexOf("://")!==-1||t.startsWith("/")}};var ze={start:"start",frame:"frame",end:"end"},je=class{constructor(){this.queue=[],this.workingOnPromise=!1,this.stop=!1}async enqueue(t){return new Promise((e,s)=>{this.queue.push({promise:t,resolve:e,reject:s}),this.dequeue()})}dequeue(){if(this.workingOnPromise)return;if(this.stop){this.queue=[],this.stop=!1;return}let t=this.queue.shift();if(t){try{this.workingOnPromise=!0,t.promise().then(e=>{this.workingOnPromise=!1,t.resolve(e),this.dequeue()}).catch(e=>{this.workingOnPromise=!1,t.reject(e),this.dequeue()})}catch(e){this.workingOnPromise=!1,t.reject(e),this.dequeue()}return!0}}destroy(){this.stop=!0}},re={move:0,appear:1,disappear:2},ke=class o{constructor(t,e,s,i,r){this.view=t,e&&s?(this.animatedElements=this.createAnimation(e.squares,s.squares),this.duration=i,this.callback=r,this.frameHandle=requestAnimationFrame(this.animationStep.bind(this))):console.error("fromPosition",e,"toPosition",s),this.view.positionsAnimationTask=te.createTask(),this.view.chessboard.state.invokeExtensionPoints(L.animation,{type:ze.start})}static seekChanges(t,e){let s=[],i=[],r=[];for(let n=0;n<64;n++){let a=t[n],h=e[n];h!==a&&(h&&s.push({piece:h,index:n}),a&&i.push({piece:a,index:n}))}return s.forEach(n=>{let a=8,h=null;i.forEach(p=>{if(n.piece===p.piece){let f=o.squareDistance(n.index,p.index);f<a&&(h=p,a=f)}}),h?(i.splice(i.indexOf(h),1),r.push({type:re.move,piece:n.piece,atIndex:h.index,toIndex:n.index})):r.push({type:re.appear,piece:n.piece,atIndex:n.index})}),i.forEach(n=>{r.push({type:re.disappear,piece:n.piece,atIndex:n.index})}),r}createAnimation(t,e){let s=o.seekChanges(t,e),i=[];return s.forEach(r=>{let n={type:r.type};switch(r.type){case re.move:n.element=this.view.getPieceElement(B.indexToSquare(r.atIndex)),n.element.parentNode.appendChild(n.element),n.atPoint=this.view.indexToPoint(r.atIndex),n.toPoint=this.view.indexToPoint(r.toIndex);break;case re.appear:n.element=this.view.drawPieceOnSquare(B.indexToSquare(r.atIndex),r.piece),n.element.style.opacity=0;break;case re.disappear:n.element=this.view.getPieceElement(B.indexToSquare(r.atIndex));break}i.push(n)}),i}animationStep(t){if(!this.view||!this.view.chessboard.state)return;this.startTime||(this.startTime=t);let e=t-this.startTime;if(e<=this.duration)this.frameHandle=requestAnimationFrame(this.animationStep.bind(this));else{cancelAnimationFrame(this.frameHandle),this.animatedElements.forEach(r=>{r.type===re.disappear&&T.removeElement(r.element)}),this.view.positionsAnimationTask.resolve(),this.view.chessboard.state.invokeExtensionPoints(L.animation,{type:ze.end}),this.callback();return}let s=Math.min(1,e/this.duration),i=s<.5?2*s*s:-1+(4-2*s)*s;(isNaN(i)||i>.99)&&(i=1),this.animatedElements.forEach(r=>{if(r.element)switch(r.type){case re.move:r.element.transform.baseVal.removeItem(0);let n=this.view.svg.createSVGTransform();n.setTranslate(r.atPoint.x+(r.toPoint.x-r.atPoint.x)*i,r.atPoint.y+(r.toPoint.y-r.atPoint.y)*i),r.element.transform.baseVal.appendItem(n);break;case re.appear:r.element.style.opacity=Math.round(i*100)/100;break;case re.disappear:r.element.style.opacity=Math.round((1-i)*100)/100;break}else console.warn("animatedItem has no element",r)}),this.view.chessboard.state.invokeExtensionPoints(L.animation,{type:ze.frame,progress:i})}static squareDistance(t,e){let s=t%8,i=Math.floor(t/8),r=e%8,n=Math.floor(e/8);return Math.max(Math.abs(n-i),Math.abs(r-s))}},Ae=class extends je{constructor(t){super(),this.chessboard=t}async enqueuePositionChange(t,e,s){return t.getFen()===e.getFen()?super.enqueue(()=>Promise.resolve()):super.enqueue(()=>new Promise(i=>{let r=s?this.chessboard.props.style.animationDuration:0;this.queue.length>0&&(r=r/(1+Math.pow(this.queue.length/5,2))),new ke(this.chessboard.view,t,e,s?r:0,()=>{this.chessboard.view&&this.chessboard.view.redrawPieces(e.squares),i()})}))}async enqueueTurnBoard(t,e,s){return super.enqueue(()=>new Promise(i=>{let r=new B(ge.empty),n=s?this.chessboard.props.style.animationDuration:0;this.queue.length>0&&(n=n/(1+Math.pow(this.queue.length/5,2))),new ke(this.chessboard.view,t,r,s?n:0,()=>{this.chessboard.state.orientation=e,this.chessboard.view.redrawBoard(),this.chessboard.view.redrawPieces(r.squares),new ke(this.chessboard.view,r,t,s?n:0,()=>{this.chessboard.view.redrawPieces(t.squares),i()})})}))}};var v={waitForInputStart:"waitForInputStart",pieceClickedThreshold:"pieceClickedThreshold",clickTo:"clickTo",secondClickThreshold:"secondClickThreshold",dragTo:"dragTo",clickDragTo:"clickDragTo",moveDone:"moveDone",reset:"reset"},oe={secondClick:"secondClick",secondaryClick:"secondaryClick",movedOutOfBoard:"movedOutOfBoard",draggedBack:"draggedBack",clickedAnotherPiece:"clickedAnotherPiece",touchCanceled:"touchCanceled",movedPieceChanged:"movedPieceChanged",canceled:"canceled"},yt=4,$s=500,Oe=class{constructor(t){this.view=t,this.chessboard=t.chessboard,this.moveInputState=null,this.fromSquare=null,this.toSquare=null,this.movedPiece=null,this.setMoveInputState(v.waitForInputStart)}moveInputStartedCallback(t){let e=this.view.moveInputStartedCallback(t);return e&&(this.chessboard.state.moveInputProcess=te.createTask(),this.chessboard.state.moveInputProcess.then(s=>{this.chessboard.state&&(this.moveInputState===v.waitForInputStart||this.moveInputState===v.moveDone)&&this.view.moveInputFinishedCallback(this.fromSquare,this.toSquare,s)})),e}movingOverSquareCallback(t,e){this.view.movingOverSquareCallback(t,e)}validateMoveInputCallback(t,e){let s=this.view.validateMoveInputCallback(t,e);return this.chessboard.state.moveInputProcess.resolve(s),s}moveInputCanceledCallback(t,e,s){this.view.moveInputCanceledCallback(t,e,s),this.chessboard.state.moveInputProcess.resolve()}setMoveInputState(t,e=void 0){let s=this.moveInputState;switch(this.moveInputState=t,t){case v.waitForInputStart:break;case v.pieceClickedThreshold:if(v.waitForInputStart!==s&&v.clickTo!==s)throw new Error("moveInputState");this.fromSquare=e.square,this.toSquare=null,this.movedPiece=e.piece,this.startPoint=e.point,this.setPointerListeners(e.type);break;case v.clickTo:this.draggablePiece&&(T.removeElement(this.draggablePiece),this.draggablePiece=null),s===v.dragTo&&this.view.setPieceVisibility(e.square,!0);break;case v.secondClickThreshold:if(v.clickTo!==s)throw new Error("moveInputState");this.startPoint=e.point,this.setPointerListeners(e.type);break;case v.dragTo:if(v.pieceClickedThreshold!==s)throw new Error("moveInputState");this.view.chessboard.state.inputEnabled()&&(this.view.setPieceVisibility(e.square,!1),this.createDraggablePiece(e.piece));break;case v.clickDragTo:if(v.secondClickThreshold!==s)throw new Error("moveInputState");this.view.chessboard.state.inputEnabled()&&(this.view.setPieceVisibility(e.square,!1),this.createDraggablePiece(e.piece));break;case v.moveDone:if([v.dragTo,v.clickTo,v.clickDragTo].indexOf(s)===-1)throw new Error("moveInputState");this.toSquare=e.square;let i=e.validated!==void 0?e.validated:this.validateMoveInputCallback(this.fromSquare,this.toSquare);if(this.toSquare&&i){let n=s===v.clickTo&&this.chessboard.state.moveInputAnimate!==!1,a=this.moveDoneId=(this.moveDoneId||0)+1;this.chessboard.movePiece(this.fromSquare,this.toSquare,n).then(()=>{this.moveInputState!==v.moveDone||this.moveDoneId!==a||(s===v.clickTo&&this.view.setPieceVisibility(this.toSquare,!0),this.setMoveInputState(v.reset))})}else this.view.setPieceVisibility(this.fromSquare,!0),this.setMoveInputState(v.reset);break;case v.reset:this.fromSquare&&!this.toSquare&&this.movedPiece&&this.chessboard.state.position.setPiece(this.fromSquare,this.movedPiece),this.fromSquare=null,this.toSquare=null,this.movedPiece=null,this.draggablePiece&&(T.removeElement(this.draggablePiece),this.draggablePiece=null),this.removePointerListeners(),this.contextMenuListener&&(this.chessboard.view.svg.removeEventListener("contextmenu",this.contextMenuListener),this.contextMenuListener=null),this.setMoveInputState(v.waitForInputStart);let r=this.view.piecesGroup.querySelectorAll("[visibility=hidden]");for(let n=0;n<r.length;n++)r[n].removeAttribute("visibility");break;default:throw Error(`260b09: moveInputState ${t}`)}}setPointerListeners(t){if(this.removePointerListeners(),t==="mousedown")this.pointerMoveListener=this.onPointerMove.bind(this),this.pointerMoveListener.type="mousemove",addEventListener("mousemove",this.pointerMoveListener),this.pointerUpListener=this.onPointerUp.bind(this),this.pointerUpListener.type="mouseup",addEventListener("mouseup",this.pointerUpListener);else if(t==="touchstart")this.pointerMoveListener=this.onPointerMove.bind(this),this.pointerMoveListener.type="touchmove",addEventListener("touchmove",this.pointerMoveListener),this.pointerUpListener=this.onPointerUp.bind(this),this.pointerUpListener.type="touchend",addEventListener("touchend",this.pointerUpListener),this.pointerCancelListener=this.onPointerCancel.bind(this),this.pointerCancelListener.type="touchcancel",addEventListener("touchcancel",this.pointerCancelListener);else throw Error("4b74af");this.contextMenuListener||(this.contextMenuListener=this.onContextMenu.bind(this),this.chessboard.view.svg.addEventListener("contextmenu",this.contextMenuListener))}removePointerListeners(){this.pointerMoveListener&&(removeEventListener(this.pointerMoveListener.type,this.pointerMoveListener),this.pointerMoveListener=null),this.pointerUpListener&&(removeEventListener(this.pointerUpListener.type,this.pointerUpListener),this.pointerUpListener=null),this.pointerCancelListener&&(removeEventListener(this.pointerCancelListener.type,this.pointerCancelListener),this.pointerCancelListener=null)}createDraggablePiece(t){if(this.draggablePiece)throw Error("draggablePiece already exists");this.draggablePiece=T.createSvg(document.body),this.draggablePiece.classList.add("cm-chessboard-draggable-piece"),this.draggablePiece.setAttribute("width",this.view.squareWidth),this.draggablePiece.setAttribute("height",this.view.squareHeight),this.draggablePiece.setAttribute("style","pointer-events: none"),this.draggablePiece.name=t;let e=this.chessboard.props.assetsCache?"":this.view.getSpriteUrl(),s=T.addElement(this.draggablePiece,"use",{href:`${e}#${t}`}),i=this.view.squareHeight/this.chessboard.props.style.pieces.tileSize,r=this.draggablePiece.createSVGTransform();r.setScale(i,i),s.transform.baseVal.appendItem(r)}moveDraggablePiece(t,e){this.draggablePiece.setAttribute("style",`pointer-events: none; position: absolute; left: ${t-this.view.squareHeight/2}px; top: ${e-this.view.squareHeight/2}px`)}onPointerDown(t){if(!(t.type==="mousedown"&&t.button===0||t.type==="touchstart"))return;if(t.type==="touchstart")this.lastTouchTime=Date.now();else if(this.lastTouchTime&&Date.now()-this.lastTouchTime<$s)return;let e=t.target.getAttribute("data-square");if(!e)return;this.moveInputState===v.moveDone&&this.setMoveInputState(v.reset);let s=this.chessboard.getPiece(e),i;if(s&&(i=s?s.substring(0,1):null,(i==="w"&&this.chessboard.state.inputWhiteEnabled||i==="b"&&this.chessboard.state.inputBlackEnabled)&&t.preventDefault()),this.moveInputState!==v.waitForInputStart||this.chessboard.state.inputWhiteEnabled&&i==="w"||this.chessboard.state.inputBlackEnabled&&i==="b"){let r;if(t.type==="mousedown"?r={x:t.clientX,y:t.clientY}:t.type==="touchstart"&&(r={x:t.touches[0].clientX,y:t.touches[0].clientY}),this.moveInputState===v.waitForInputStart&&s&&this.moveInputStartedCallback(e))this.setMoveInputState(v.pieceClickedThreshold,{square:e,piece:s,point:r,type:t.type});else if(this.moveInputState===v.clickTo)if(e===this.fromSquare)this.setMoveInputState(v.secondClickThreshold,{square:e,piece:s,point:r,type:t.type});else{let n=this.chessboard.getPiece(e),a=n?n.substring(0,1):null,h=this.chessboard.getPiece(this.fromSquare),p=h?h.substring(0,1):null;i&&p===a?this.validateMoveInputCallback(this.fromSquare,e)?this.setMoveInputState(v.moveDone,{square:e,validated:!0}):(this.moveInputCanceledCallback(this.fromSquare,e,oe.clickedAnotherPiece),this.moveInputStartedCallback(e)?this.setMoveInputState(v.pieceClickedThreshold,{square:e,piece:n,point:r,type:t.type}):this.setMoveInputState(v.reset)):this.setMoveInputState(v.moveDone,{square:e})}}}onPointerMove(t){let e,s,i,r,n;if(t.type==="mousemove"?(i=t.clientX,r=t.clientY,e=t.pageX,s=t.pageY,n=t.target):t.type==="touchmove"&&(i=t.touches[0].clientX,r=t.touches[0].clientY,e=t.touches[0].pageX,s=t.touches[0].pageY,n=document.elementFromPoint(i,r)),this.moveInputState===v.pieceClickedThreshold||this.moveInputState===v.secondClickThreshold)(Math.abs(this.startPoint.x-i)>yt||Math.abs(this.startPoint.y-r)>yt)&&(this.moveInputState===v.secondClickThreshold?this.setMoveInputState(v.clickDragTo,{square:this.fromSquare,piece:this.movedPiece}):this.setMoveInputState(v.dragTo,{square:this.fromSquare,piece:this.movedPiece}),this.view.chessboard.state.inputEnabled()&&this.moveDraggablePiece(e,s));else if(this.moveInputState===v.dragTo||this.moveInputState===v.clickDragTo||this.moveInputState===v.clickTo){if(n&&n.getAttribute&&n.parentElement===this.view.boardGroup){let a=n.getAttribute("data-square");a!==this.fromSquare&&a!==this.toSquare?(this.toSquare=a,this.movingOverSquareCallback(this.fromSquare,this.toSquare)):a===this.fromSquare&&this.toSquare!==null&&(this.toSquare=null,this.movingOverSquareCallback(this.fromSquare,null))}else this.toSquare!==null&&(this.toSquare=null,this.movingOverSquareCallback(this.fromSquare,null));this.view.chessboard.state.inputEnabled()&&(this.moveInputState===v.dragTo||this.moveInputState===v.clickDragTo)&&this.moveDraggablePiece(e,s)}}onPointerUp(t){let e;if(t.type==="mouseup"?e=t.target:t.type==="touchend"&&(this.lastTouchTime=Date.now(),e=document.elementFromPoint(t.changedTouches[0].clientX,t.changedTouches[0].clientY)),e&&e.getAttribute){let s=e.getAttribute("data-square");if(s)this.moveInputState===v.dragTo||this.moveInputState===v.clickDragTo?this.fromSquare===s?(this.chessboard.state.position.setPiece(this.fromSquare,this.movedPiece),this.view.setPieceVisibility(this.fromSquare),this.moveInputCanceledCallback(s,null,oe.draggedBack),this.setMoveInputState(v.reset)):this.setMoveInputState(v.moveDone,{square:s}):this.moveInputState===v.pieceClickedThreshold?this.setMoveInputState(v.clickTo,{square:s}):this.moveInputState===v.secondClickThreshold&&(this.setMoveInputState(v.reset),this.moveInputCanceledCallback(s,null,oe.secondClick));else{this.view.redrawPieces();let i=this.fromSquare;this.setMoveInputState(v.reset),this.moveInputCanceledCallback(i,null,oe.movedOutOfBoard)}}else this.view.redrawPieces(),this.setMoveInputState(v.reset)}onPointerCancel(){this.view.redrawPieces();let t=this.fromSquare;this.setMoveInputState(v.reset),this.moveInputCanceledCallback(t,null,oe.touchCanceled)}onContextMenu(t){t.preventDefault(),this.view.redrawPieces();let e=this.fromSquare;this.setMoveInputState(v.reset),this.moveInputCanceledCallback(e,null,oe.secondaryClick)}cancelMoveInput(){if(this.moveInputState!==v.waitForInputStart){let t=this.fromSquare;this.view.redrawPieces(),this.setMoveInputState(v.reset),this.moveInputCanceledCallback(t,null,oe.canceled)}}positionChanged(){let t=[v.pieceClickedThreshold,v.clickTo,v.secondClickThreshold,v.dragTo,v.clickDragTo];if(this.fromSquare&&t.includes(this.moveInputState)&&this.chessboard.getPiece(this.fromSquare)!==this.movedPiece){let e=this.fromSquare;this.movedPiece=null,this.setMoveInputState(v.reset),this.moveInputCanceledCallback(e,null,oe.movedPieceChanged)}}isDragging(){return this.moveInputState===v.dragTo||this.moveInputState===v.clickDragTo}destroy(){this.setMoveInputState(v.reset)}};var V={white:"w",black:"b"},Q={moveInputStarted:"moveInputStarted",movingOverSquare:"movingOverSquare",validateMoveInput:"validateMoveInput",moveInputCanceled:"moveInputCanceled",moveInputFinished:"moveInputFinished"},It={pointercancel:"pointercancel",pointerdown:"pointerdown",pointerenter:"pointerenter",pointerleave:"pointerleave",pointermove:"pointermove",pointerout:"pointerout",pointerover:"pointerover",pointerup:"pointerup"},ue={none:"none",thin:"thin",frame:"frame"},Ne=class{constructor(t){this.chessboard=t,this.visualMoveInput=new Oe(this),t.props.assetsCache&&this.cacheSpriteToDiv("cm-chessboard-sprite",this.getSpriteUrl()),this.container=document.createElement("div"),this.chessboard.context.appendChild(this.container),t.props.responsive&&(typeof ResizeObserver!="undefined"?(this.resizeObserver=new ResizeObserver(()=>{this.resizeTimeout=setTimeout(()=>{this.resizeTimeout=null,this.handleResize()})}),this.resizeObserver.observe(this.chessboard.context)):(this.resizeListener=this.handleResize.bind(this),window.addEventListener("resize",this.resizeListener))),this.positionsAnimationTask=Promise.resolve(),this.pointerDownListener=this.pointerDownHandler.bind(this),this.container.addEventListener("mousedown",this.pointerDownListener),this.container.addEventListener("touchstart",this.pointerDownListener,{passive:!1}),this.contextMenuListener=e=>e.preventDefault(),this.container.addEventListener("contextmenu",this.contextMenuListener),this.createSvgAndGroups(),this.handleResize()}pointerDownHandler(t){this.visualMoveInput.onPointerDown(t)}destroy(){this.visualMoveInput.destroy(),this.resizeObserver&&this.resizeObserver.unobserve(this.chessboard.context),this.resizeTimeout&&(clearTimeout(this.resizeTimeout),this.resizeTimeout=null),this.resizeListener&&window.removeEventListener("resize",this.resizeListener),this.container.removeEventListener("mousedown",this.pointerDownListener),this.container.removeEventListener("touchstart",this.pointerDownListener),this.container.removeEventListener("contextmenu",this.contextMenuListener),T.removeElement(this.svg),this.container.remove()}cacheSpriteToDiv(t,e){if(!document.getElementById(t)){let s=document.createElement("div");s.style.transform="scale(0)",s.style.position="absolute",s.setAttribute("aria-hidden","true"),s.id=t,document.body.appendChild(s);let i=new XMLHttpRequest;i.open("GET",e,!0),i.onload=function(){s.insertAdjacentHTML("afterbegin",i.response)},i.send()}}createSvgAndGroups(){this.svg=T.createSvg(this.container);let t=this.chessboard.props.style.cssClass?this.chessboard.props.style.cssClass:"default";this.svg.setAttribute("class","cm-chessboard border-type-"+this.chessboard.props.style.borderType+" "+t),this.svg.setAttribute("role","img"),this.updateMetrics(),this.boardGroup=T.addElement(this.svg,"g",{class:"board"}),this.coordinatesGroup=T.addElement(this.svg,"g",{class:"coordinates","aria-hidden":"true"}),this.markersLayer=T.addElement(this.svg,"g",{class:"markers-layer"}),this.piecesLayer=T.addElement(this.svg,"g",{class:"pieces-layer"}),this.piecesGroup=T.addElement(this.piecesLayer,"g",{class:"pieces"}),this.markersTopLayer=T.addElement(this.svg,"g",{class:"markers-top-layer"}),this.interactiveTopLayer=T.addElement(this.svg,"g",{class:"interactive-top-layer"})}updateMetrics(){let t=this.chessboard.props.style.pieces.tileSize;this.width=this.container.clientWidth,this.height=this.container.clientWidth*(this.chessboard.props.style.aspectRatio||1),this.chessboard.props.style.borderType===ue.frame?this.borderSize=this.width/25:this.chessboard.props.style.borderType===ue.thin?this.borderSize=this.width/320:this.borderSize=0,this.innerWidth=this.width-2*this.borderSize,this.innerHeight=this.height-2*this.borderSize,this.squareWidth=this.innerWidth/8,this.squareHeight=this.innerHeight/8,this.scalingX=this.squareWidth/t,this.scalingY=this.squareHeight/t,this.pieceXTranslate=this.squareWidth/2-t*this.scalingY/2}handleResize(){!this.chessboard||!this.chessboard.state||(this.container.style.width=this.chessboard.context.clientWidth+"px",this.container.style.height=this.chessboard.context.clientWidth*this.chessboard.props.style.aspectRatio+"px",(this.container.clientWidth!==this.width||this.container.clientHeight!==this.height)&&(this.updateMetrics(),this.redrawBoard(),this.redrawPieces()),this.svg.setAttribute("width","100%"),this.svg.setAttribute("height","100%"))}redrawBoard(){this.chessboard.state.invokeExtensionPoints(L.beforeRedrawBoard),this.redrawSquares(),this.drawCoordinates(),this.chessboard.state.invokeExtensionPoints(L.afterRedrawBoard),this.visualizeInputState()}redrawSquares(){for(;this.boardGroup.firstChild;)this.boardGroup.removeChild(this.boardGroup.lastChild);if(T.addElement(this.boardGroup,"rect",{width:this.width,height:this.height}).setAttribute("class","border"),this.chessboard.props.style.borderType===ue.frame){let e=this.borderSize;T.addElement(this.boardGroup,"rect",{x:e,y:e,width:this.width-e*2,height:this.height-e*2}).setAttribute("class","border-inner")}for(let e=0;e<64;e++){let s=this.chessboard.state.orientation===V.white?e:63-e,r=`square ${(9*s&8)===0?"black":"white"}`,n=this.squareToPoint(B.indexToSquare(s)),a=T.addElement(this.boardGroup,"rect",{x:n.x,y:n.y,width:this.squareWidth,height:this.squareHeight});a.setAttribute("class",r),a.setAttribute("data-square",B.indexToSquare(s))}}drawCoordinates(){if(!this.chessboard.props.style.showCoordinates)return;for(;this.coordinatesGroup.firstChild;)this.coordinatesGroup.removeChild(this.coordinatesGroup.lastChild);let t=this.chessboard.props.style.borderType!==ue.frame;for(let e=0;e<8;e++){let s=this.borderSize+(17+this.chessboard.props.style.pieces.tileSize*e)*this.scalingX,i=this.height-this.scalingY*3.5,r="coordinate file";t&&(s=s+this.scalingX*15.5,r+=e%2?" white":" black");let n=T.addElement(this.coordinatesGroup,"text",{class:r,x:s,y:i,style:`font-size: ${this.scalingY*10}px`});this.chessboard.state.orientation===V.white?n.textContent=String.fromCharCode(97+e):n.textContent=String.fromCharCode(104-e)}for(let e=0;e<8;e++){let s=this.borderSize/3.7,i=this.borderSize+25*this.scalingY+e*this.squareHeight,r="coordinate rank";t&&(r+=e%2?" black":" white",this.chessboard.props.style.borderType===ue.frame?(s=s+this.scalingX*10,i=i-this.scalingY*15):(s=s+this.scalingX*2,i=i-this.scalingY*15));let n=T.addElement(this.coordinatesGroup,"text",{class:r,x:s,y:i,style:`font-size: ${this.scalingY*10}px`});this.chessboard.state.orientation===V.white?n.textContent=""+(8-e):n.textContent=""+(1+e)}}redrawPieces(t=this.chessboard.state.position.squares){let e=Array.from(this.piecesGroup.childNodes),s=this.visualMoveInput.isDragging();for(let i=0;i<64;i++){let r=t[i];if(r){let n=B.indexToSquare(i);this.drawPieceOnSquare(n,r,s&&n===this.visualMoveInput.fromSquare)}}for(let i of e)this.piecesGroup.removeChild(i)}drawPiece(t,e,s){let i=T.addElement(t,"g",{});i.setAttribute("data-piece",e);let r=this.svg.createSVGTransform();r.setTranslate(s.x,s.y),i.transform.baseVal.appendItem(r);let n=this.chessboard.props.assetsCache?"":this.getSpriteUrl(),a=T.addElement(i,"use",{href:`${n}#${e}`,class:"piece"}),h=this.svg.createSVGTransform();return h.setScale(this.scalingY,this.scalingY),a.transform.baseVal.appendItem(h),i}drawPieceOnSquare(t,e,s=!1){let i=T.addElement(this.piecesGroup,"g",{});i.setAttribute("data-piece",e),i.setAttribute("data-square",t),s&&i.setAttribute("visibility","hidden");let r=this.squareToPoint(t),n=this.svg.createSVGTransform();n.setTranslate(r.x,r.y),i.transform.baseVal.appendItem(n);let a=this.chessboard.props.assetsCache?"":this.getSpriteUrl(),h=T.addElement(i,"use",{href:`${a}#${e}`,class:"piece"}),p=this.svg.createSVGTransform();p.setTranslate(this.pieceXTranslate,0),h.transform.baseVal.appendItem(p);let f=this.svg.createSVGTransform();return f.setScale(this.scalingY,this.scalingY),h.transform.baseVal.appendItem(f),i}setPieceVisibility(t,e=!0){let s=this.getPieceElement(t);s?e?s.setAttribute("visibility","visible"):s.setAttribute("visibility","hidden"):console.warn("no piece on",t)}getPieceElement(t){if(!t||t.length<2)return console.warn("invalid square",t),null;let e=this.piecesGroup.querySelector(`g[data-square='${t}']`);return e||(console.warn("no piece on",t),null)}enableMoveInput(t,e=null){if(this.chessboard.state.moveInputCallback)throw Error("moveInput already enabled");e===V.white?this.chessboard.state.inputWhiteEnabled=!0:e===V.black?this.chessboard.state.inputBlackEnabled=!0:(this.chessboard.state.inputWhiteEnabled=!0,this.chessboard.state.inputBlackEnabled=!0),this.chessboard.state.moveInputCallback=t,this.chessboard.state.invokeExtensionPoints(L.moveInputToggled,{enabled:!0,color:e}),this.visualizeInputState()}disableMoveInput(){this.chessboard.state.inputWhiteEnabled=!1,this.chessboard.state.inputBlackEnabled=!1,this.chessboard.state.moveInputCallback=null,this.chessboard.state.invokeExtensionPoints(L.moveInputToggled,{enabled:!1}),this.visualizeInputState()}moveInputStartedCallback(t){let e={chessboard:this.chessboard,type:Q.moveInputStarted,square:t,squareFrom:t,piece:this.chessboard.getPiece(t)};return this.chessboard.state.moveInputCallback&&(e.moveInputCallbackResult=this.chessboard.state.moveInputCallback(e)),this.chessboard.state.invokeExtensionPoints(L.moveInput,e),e.moveInputCallbackResult}movingOverSquareCallback(t,e){let s={chessboard:this.chessboard,type:Q.movingOverSquare,squareFrom:t,squareTo:e,piece:this.chessboard.getPiece(t)};this.chessboard.state.moveInputCallback&&(s.moveInputCallbackResult=this.chessboard.state.moveInputCallback(s)),this.chessboard.state.invokeExtensionPoints(L.moveInput,s)}validateMoveInputCallback(t,e){let s={chessboard:this.chessboard,type:Q.validateMoveInput,squareFrom:t,squareTo:e,piece:this.chessboard.getPiece(t)};return this.chessboard.state.moveInputCallback&&(s.moveInputCallbackResult=this.chessboard.state.moveInputCallback(s)),this.chessboard.state.moveInputAnimate=s.animate,this.chessboard.state.invokeExtensionPoints(L.moveInput,s),s.moveInputCallbackResult}moveInputCanceledCallback(t,e,s){let i={chessboard:this.chessboard,type:Q.moveInputCanceled,reason:s,squareFrom:t,squareTo:e};this.chessboard.state.moveInputCallback&&this.chessboard.state.moveInputCallback(i),this.chessboard.state.invokeExtensionPoints(L.moveInput,i)}moveInputFinishedCallback(t,e,s){let i={chessboard:this.chessboard,type:Q.moveInputFinished,squareFrom:t,squareTo:e,legalMove:s};this.chessboard.state.moveInputCallback&&this.chessboard.state.moveInputCallback(i),this.chessboard.state.invokeExtensionPoints(L.moveInput,i)}visualizeInputState(){this.chessboard.state&&(this.chessboard.state.inputWhiteEnabled||this.chessboard.state.inputBlackEnabled?this.boardGroup.setAttribute("class","board input-enabled"):this.boardGroup.setAttribute("class","board"))}indexToPoint(t){let e,s;return this.chessboard.state.orientation===V.white?(e=this.borderSize+t%8*this.squareWidth,s=this.borderSize+(7-Math.floor(t/8))*this.squareHeight):(e=this.borderSize+(7-t%8)*this.squareWidth,s=this.borderSize+Math.floor(t/8)*this.squareHeight),{x:e,y:s}}squareToPoint(t){let e=B.squareToIndex(t);return this.indexToPoint(e)}getSpriteUrl(){return te.isAbsoluteUrl(this.chessboard.props.style.pieces.file)?this.chessboard.props.style.pieces.file:this.chessboard.props.assetsUrl+this.chessboard.props.style.pieces.file}};var Rs={svgSprite:"svgSprite"};var Se=class{constructor(t,e={}){if(!t)throw new Error("container element is "+t);this.context=t,this.id=(Math.random()+1).toString(36).substring(2,8),this.extensions=[],this.props={position:ge.empty,orientation:V.white,responsive:!0,assetsUrl:"./assets/",assetsCache:!0,style:{cssClass:"default",showCoordinates:!0,borderType:ue.none,aspectRatio:1,pieces:{type:Rs.svgSprite,file:"pieces/standard.svg",tileSize:40},animationDuration:300},extensions:[]},te.mergeObjects(this.props,e),this.state=new Me,this.view=new Ne(this),this.positionAnimationsQueue=new Ae(this),this.state.orientation=this.props.orientation;for(let s of this.props.extensions)this.addExtension(s.class,s.props);this.view.redrawBoard(),this.state.position=new B(this.props.position),this.view.redrawPieces(),this.state.invokeExtensionPoints(L.positionChanged),this.initialized=Promise.resolve()}async setPiece(t,e,s=!1){let i=this.state.position.clone();return this.state.position.setPiece(t,e),this.view.visualMoveInput.positionChanged(),this.state.invokeExtensionPoints(L.positionChanged),this.positionAnimationsQueue.enqueuePositionChange(i,this.state.position.clone(),s)}async movePiece(t,e,s=!1){let i=this.state.position.clone();return this.state.position.movePiece(t,e),this.view.visualMoveInput.positionChanged(),this.state.invokeExtensionPoints(L.positionChanged),this.positionAnimationsQueue.enqueuePositionChange(i,this.state.position.clone(),s)}async setPosition(t,e=!1){let s=this.state.position.clone(),i=new B(t);return s.getFen()!==i.getFen()&&(this.state.position.setFen(t),this.view.visualMoveInput.positionChanged(),this.state.invokeExtensionPoints(L.positionChanged)),this.positionAnimationsQueue.enqueuePositionChange(s,this.state.position.clone(),e)}async setOrientation(t,e=!1){let s=this.state.position.clone();if(this.boardTurning){console.warn("setOrientation is only once in queue allowed");return}return this.boardTurning=!0,this.positionAnimationsQueue.enqueueTurnBoard(s,t,e).then(()=>{this.boardTurning=!1,this.state.invokeExtensionPoints(L.boardChanged)})}getPiece(t){return this.state.position.getPiece(t)}getPosition(){return this.state.position.getFen()}getOrientation(){return this.state.orientation}enableMoveInput(t,e=void 0){this.view.enableMoveInput(t,e)}disableMoveInput(){this.view.disableMoveInput()}cancelMoveInput(){this.view.visualMoveInput.cancelMoveInput()}isMoveInputEnabled(){return this.state.inputWhiteEnabled||this.state.inputBlackEnabled}enableSquareSelect(t=It.pointerdown,e){this.squareSelectListener||(this.squareSelectListener=function(s){let i=s.target.getAttribute("data-square");e({eventType:s.type,event:s,chessboard:this,square:i})}),this.context.addEventListener(t,this.squareSelectListener),this.state.squareSelectEnabled=!0,this.view.visualizeInputState()}disableSquareSelect(t){this.context.removeEventListener(t,this.squareSelectListener),this.squareSelectListener=void 0,this.state.squareSelectEnabled=!1,this.view.visualizeInputState()}isSquareSelectEnabled(){return this.state.squareSelectEnabled}addExtension(t,e){if(this.getExtension(t))throw Error('extension "'+t.name+'" already added');this.extensions.push(new t(this,e))}getExtension(t){for(let e of this.extensions)if(e instanceof t)return e;return null}destroy(){this.state.invokeExtensionPoints(L.destroy),this.positionAnimationsQueue.destroy(),this.view.destroy(),this.view=void 0,this.state=void 0}};var ne={frame:{class:"marker-frame",slice:"markerFrame"},framePrimary:{class:"marker-frame-primary",slice:"markerFrame"},frameDanger:{class:"marker-frame-danger",slice:"markerFrame"},circle:{class:"marker-circle",slice:"markerCircle"},circlePrimary:{class:"marker-circle-primary",slice:"markerCircle"},circleDanger:{class:"marker-circle-danger",slice:"markerCircle"},circleDangerFilled:{class:"marker-circle-danger-filled",slice:"markerCircleFilled"},square:{class:"marker-square",slice:"markerSquare"},dot:{class:"marker-dot",slice:"markerDot",position:"above"},bevel:{class:"marker-bevel",slice:"markerBevel"}},$e=class extends Le{constructor(t,e={}){super(t),this.registerExtensionPoint(L.afterRedrawBoard,()=>{this.onRedrawBoard()}),this.registerExtensionPoint(L.destroy,()=>{this.onDestroy()}),this.props={autoMarkers:ne.frame,sprite:"extensions/markers/markers.svg"},Object.assign(this.props,e),t.props.assetsCache&&t.view.cacheSpriteToDiv("cm-chessboard-markers",this.getSpriteUrl()),t.addMarker=this.addMarker.bind(this),t.getMarkers=this.getMarkers.bind(this),t.removeMarkers=this.removeMarkers.bind(this),t.addLegalMovesMarkers=this.addLegalMovesMarkers.bind(this),t.removeLegalMovesMarkers=this.removeLegalMovesMarkers.bind(this),this.markerGroupDown=T.addElement(t.view.markersLayer,"g",{class:"markers"}),this.markerGroupUp=T.addElement(t.view.markersTopLayer,"g",{class:"markers"}),this.markers=[],this.props.autoMarkers&&(Object.assign(this.props.autoMarkers,this.props.autoMarkers),this.registerExtensionPoint(L.moveInput,s=>{this.drawAutoMarkers(s)}))}onDestroy(){this.markers.length=0,this.markerGroupDown&&this.markerGroupDown.parentNode&&this.markerGroupDown.parentNode.removeChild(this.markerGroupDown),this.markerGroupUp&&this.markerGroupUp.parentNode&&this.markerGroupUp.parentNode.removeChild(this.markerGroupUp),delete this.chessboard.addMarker,delete this.chessboard.getMarkers,delete this.chessboard.removeMarkers,delete this.chessboard.addLegalMovesMarkers,delete this.chessboard.removeLegalMovesMarkers}drawAutoMarkers(t){t.type!==Q.moveInputFinished&&this.removeMarkers(this.props.autoMarkers),!(t.type===Q.moveInputStarted&&!t.moveInputCallbackResult)&&(t.type===Q.moveInputStarted||t.type===Q.movingOverSquare)&&(t.squareFrom&&this.addMarker(this.props.autoMarkers,t.squareFrom),t.squareTo&&this.addMarker(this.props.autoMarkers,t.squareTo))}onRedrawBoard(){for(;this.markerGroupUp.firstChild;)this.markerGroupUp.removeChild(this.markerGroupUp.firstChild);for(;this.markerGroupDown.firstChild;)this.markerGroupDown.removeChild(this.markerGroupDown.firstChild);this.markers.forEach(t=>{this.drawMarker(t)})}addLegalMovesMarkers(t){this.batchUpdate=!0;try{for(let e of t)e.promotion&&e.promotion!=="q"||(this.chessboard.getPiece(e.to)?this.chessboard.addMarker(ne.bevel,e.to):this.chessboard.addMarker(ne.dot,e.to))}finally{this.batchUpdate=!1,this.onRedrawBoard()}}removeLegalMovesMarkers(){this.batchUpdate=!0;try{this.chessboard.removeMarkers(ne.bevel),this.chessboard.removeMarkers(ne.dot)}finally{this.batchUpdate=!1,this.onRedrawBoard()}}drawMarker(t){let e;t.type.position==="above"?e=T.addElement(this.markerGroupUp,"g"):e=T.addElement(this.markerGroupDown,"g"),e.setAttribute("data-square",t.square);let s=this.chessboard.view.squareToPoint(t.square),i=this.chessboard.view.svg.createSVGTransform();i.setTranslate(s.x,s.y),e.transform.baseVal.appendItem(i);let r=this.chessboard.props.assetsCache?"":this.getSpriteUrl(),n=T.addElement(e,"use",{href:`${r}#${t.type.slice}`,class:"marker "+t.type.class}),a=this.chessboard.view.svg.createSVGTransform();return a.setScale(this.chessboard.view.scalingX,this.chessboard.view.scalingY),n.transform.baseVal.appendItem(a),e}addMarker(t,e){if(typeof t=="string"||typeof e=="object"){console.error("changed the signature of `addMarker` to `(type, square)` with v5.1.x");return}this.markers.push(new Ve(e,t)),this.batchUpdate||this.onRedrawBoard()}getMarkers(t=void 0,e=void 0){if(typeof t=="string"||typeof e=="object"){console.error("changed the signature of `getMarkers` to `(type, square)` with v5.1.x");return}let s=[];return this.markers.forEach(i=>{i.matches(e,t)&&s.push(i)}),s}removeMarkers(t=void 0,e=void 0){if(typeof t=="string"||typeof e=="object"){console.error("changed the signature of `removeMarkers` to `(type, square)` with v5.1.x");return}this.markers=this.markers.filter(s=>!s.matches(e,t)),this.batchUpdate||this.onRedrawBoard()}getSpriteUrl(){return te.isAbsoluteUrl(this.props.sprite)?this.props.sprite:this.chessboard.props.assetsUrl+this.props.sprite}},Ve=class{constructor(t,e){this.square=t,this.type=e}matches(t=void 0,e=void 0){if(!e&&!t)return!0;if(e){if(t){if(this.type===e&&t===this.square)return!0}else if(this.type===e)return!0}else if(t===this.square)return!0;return!1}};function Ds(o){return o!==null?{comment:o,variations:[]}:{variations:[]}}function Us(o,t,e,s,i){let r={move:o,variations:i};return t&&(r.suffix=t),e&&(r.nag=e),s!==null&&(r.comment=s),r}function Fs(...o){let[t,...e]=o,s=t;for(let i of e)i!==null&&(s.variations=[i,...i.variations],i.variations=[],s=i);return t}function Ks(o,t){var e;if(t.marker&&t.marker.comment){let s=t.root;for(;;){let i=s.variations[0];if(!i){s.comment=t.marker.comment;break}s=i}}return{headers:o,root:t.root,result:(e=t.marker&&t.marker.result)!=null?e:void 0}}function Bs(o,t){function e(){this.constructor=o}e.prototype=t.prototype,o.prototype=new e}function be(o,t,e,s){var i=Error.call(this,o);return Object.setPrototypeOf&&Object.setPrototypeOf(i,be.prototype),i.expected=t,i.found=e,i.location=s,i.name="SyntaxError",i}Bs(be,Error);function Qe(o,t,e){return e=e||" ",o.length>t?o:(t-=o.length,e+=e.repeat(t),o+e.slice(0,t))}be.prototype.format=function(o){var t="Error: "+this.message;if(this.location){var e=null,s;for(s=0;s<o.length;s++)if(o[s].source===this.location.source){e=o[s].text.split(/\r\n|\n|\r/g);break}var i=this.location.start,r=this.location.source&&typeof this.location.source.offset=="function"?this.location.source.offset(i):i,n=this.location.source+":"+r.line+":"+r.column;if(e){var a=this.location.end,h=Qe("",r.line.toString().length," "),p=e[i.line-1],f=i.line===a.line?a.column:p.length+1,E=f-i.column||1;t+=`
+ --> `+n+`
+`+h+` |
+`+r.line+" | "+p+`
+`+h+" | "+Qe("",i.column-1," ")+Qe("",E,"^")}else t+=`
+ at `+n}return t};be.buildMessage=function(o,t){var e={literal:function(p){return'"'+i(p.text)+'"'},class:function(p){var f=p.parts.map(function(E){return Array.isArray(E)?r(E[0])+"-"+r(E[1]):r(E)});return"["+(p.inverted?"^":"")+f.join("")+"]"},any:function(){return"any character"},end:function(){return"end of input"},other:function(p){return p.description}};function s(p){return p.charCodeAt(0).toString(16).toUpperCase()}function i(p){return p.replace(/\\/g,"\\\\").replace(/"/g,'\\"').replace(/\0/g,"\\0").replace(/\t/g,"\\t").replace(/\n/g,"\\n").replace(/\r/g,"\\r").replace(/[\x00-\x0F]/g,function(f){return"\\x0"+s(f)}).replace(/[\x10-\x1F\x7F-\x9F]/g,function(f){return"\\x"+s(f)})}function r(p){return p.replace(/\\/g,"\\\\").replace(/\]/g,"\\]").replace(/\^/g,"\\^").replace(/-/g,"\\-").replace(/\0/g,"\\0").replace(/\t/g,"\\t").replace(/\n/g,"\\n").replace(/\r/g,"\\r").replace(/[\x00-\x0F]/g,function(f){return"\\x0"+s(f)}).replace(/[\x10-\x1F\x7F-\x9F]/g,function(f){return"\\x"+s(f)})}function n(p){return e[p.type](p)}function a(p){var f=p.map(n),E,m;if(f.sort(),f.length>0){for(E=1,m=1;E<f.length;E++)f[E-1]!==f[E]&&(f[m]=f[E],m++);f.length=m}switch(f.length){case 1:return f[0];case 2:return f[0]+" or "+f[1];default:return f.slice(0,-1).join(", ")+", or "+f[f.length-1]}}function h(p){return p?'"'+i(p)+'"':"end of input"}return"Expected "+a(o)+" but "+h(t)+" found."};function Gs(o,t){t=t!==void 0?t:{};var e={},s=t.grammarSource,i={pgn:_t},r=_t,n="[",a='"',h="]",p=".",f="O-O-O",E="O-O",m="0-0-0",A="0-0",S="$",N="{",x="}",J=";",y="(",b=")",q="1-0",C="0-1",R="1/2-1/2",Y="*",W=/^[a-zA-Z]/,Ke=/^[^"]/,Ie=/^[0-9]/,it=/^[.]/,rt=/^[a-zA-Z1-8\-=]/,Ot=/^[+#]/,nt=/^[!?]/,ot=/^[^}]/,at=/^[^\r\n]/,lt=/^[ \t\r\n]/,Nt=ee("tag pair"),$t=F("[",!1),ht=F('"',!1),Rt=F("]",!1),Dt=ee("tag name"),Be=ie([["a","z"],["A","Z"]],!1,!1),Ut=ee("tag value"),ct=ie(['"'],!0,!1),Ft=ee("move number"),Te=ie([["0","9"]],!1,!1),Kt=F(".",!1),ut=ie(["."],!1,!1),Bt=ee("standard algebraic notation"),Gt=F("O-O-O",!1),zt=F("O-O",!1),jt=F("0-0-0",!1),Vt=F("0-0",!1),dt=ie([["a","z"],["A","Z"],["1","8"],"-","="],!1,!1),Qt=ie(["+","#"],!1,!1),Ht=ee("suffix annotation"),pt=ie(["!","?"],!1,!1),Yt=ee("NAG"),Wt=F("$",!1),Xt=ee("brace comment"),Zt=F("{",!1),ft=ie(["}"],!0,!1),Jt=F("}",!1),es=ee("rest of line comment"),ts=F(";",!1),mt=ie(["\r",`
+`],!0,!1),ss=ee("variation"),is=F("(",!1),rs=F(")",!1),ns=ee("game termination marker"),os=F("1-0",!1),as=F("0-1",!1),ls=F("1/2-1/2",!1),hs=F("*",!1),cs=ee("whitespace"),gt=ie([" ","	","\r",`
+`],!1,!1),us=function(l,u){return Ks(l,u)},ds=function(l){return Object.fromEntries(l)},ps=function(l,u){return[l,u]},fs=function(l,u){return{root:l,marker:u}},ms=function(l,u){return Fs(Ds(l),...u.flat())},gs=function(l,u,d,k,w){return Us(l,u,d,k,w)},vs=function(l){return l},bs=function(l){return l.replace(/[\r\n]+/g," ")},_s=function(l){return l.trim()},ks=function(l){return l},Ss=function(l,u){return{result:l,comment:u}},c=t.peg$currPos|0,me=[{line:1,column:1}],se=c,qe=t.peg$maxFailExpected||[],g=t.peg$silentFails|0,_e;if(t.startRule){if(!(t.startRule in i))throw new Error(`Can't start parsing from rule "`+t.startRule+'".');r=i[t.startRule]}function F(l,u){return{type:"literal",text:l,ignoreCase:u}}function ie(l,u,d){return{type:"class",parts:l,inverted:u,ignoreCase:d}}function ws(){return{type:"end"}}function ee(l){return{type:"other",description:l}}function vt(l){var u=me[l],d;if(u)return u;if(l>=me.length)d=me.length-1;else for(d=l;!me[--d];);for(u=me[d],u={line:u.line,column:u.column};d<l;)o.charCodeAt(d)===10?(u.line++,u.column=1):u.column++,d++;return me[l]=u,u}function bt(l,u,d){var k=vt(l),w=vt(u),M={source:s,start:{offset:l,line:k.line,column:k.column},end:{offset:u,line:w.line,column:w.column}};return M}function _(l){c<se||(c>se&&(se=c,qe=[]),qe.push(l))}function Es(l,u,d){return new be(be.buildMessage(l,u),l,u,d)}function _t(){var l,u,d;return l=c,u=Cs(),d=Is(),l=us(u,d),l}function Cs(){var l,u,d;for(l=c,u=[],d=kt();d!==e;)u.push(d),d=kt();return d=j(),l=ds(u),l}function kt(){var l,u,d,k,w,M,ce;return g++,l=c,j(),o.charCodeAt(c)===91?(u=n,c++):(u=e,g===0&&_($t)),u!==e?(j(),d=Ps(),d!==e?(j(),o.charCodeAt(c)===34?(k=a,c++):(k=e,g===0&&_(ht)),k!==e?(w=ys(),o.charCodeAt(c)===34?(M=a,c++):(M=e,g===0&&_(ht)),M!==e?(j(),o.charCodeAt(c)===93?(ce=h,c++):(ce=e,g===0&&_(Rt)),ce!==e?l=ps(d,w):(c=l,l=e)):(c=l,l=e)):(c=l,l=e)):(c=l,l=e)):(c=l,l=e),g--,l===e&&g===0&&_(Nt),l}function Ps(){var l,u,d;if(g++,l=c,u=[],d=o.charAt(c),W.test(d)?c++:(d=e,g===0&&_(Be)),d!==e)for(;d!==e;)u.push(d),d=o.charAt(c),W.test(d)?c++:(d=e,g===0&&_(Be));else u=e;return u!==e?l=o.substring(l,c):l=u,g--,l===e&&(u=e,g===0&&_(Dt)),l}function ys(){var l,u,d;for(g++,l=c,u=[],d=o.charAt(c),Ke.test(d)?c++:(d=e,g===0&&_(ct));d!==e;)u.push(d),d=o.charAt(c),Ke.test(d)?c++:(d=e,g===0&&_(ct));return l=o.substring(l,c),g--,u=e,g===0&&_(Ut),l}function Is(){var l,u,d;return l=c,u=St(),j(),d=As(),d===e&&(d=null),j(),l=fs(u,d),l}function St(){var l,u,d,k;for(l=c,u=Ge(),u===e&&(u=null),d=[],k=wt();k!==e;)d.push(k),k=wt();return l=ms(u,d),l}function wt(){var l,u,d,k,w,M,ce,xe;if(l=c,j(),Ts(),j(),u=qs(),u!==e){for(d=xs(),d===e&&(d=null),k=[],w=Et();w!==e;)k.push(w),w=Et();for(w=j(),M=Ge(),M===e&&(M=null),ce=[],xe=Ct();xe!==e;)ce.push(xe),xe=Ct();l=gs(u,d,k,M,ce)}else c=l,l=e;return l}function Ts(){var l,u,d,k,w,M;for(g++,l=c,u=[],d=o.charAt(c),Ie.test(d)?c++:(d=e,g===0&&_(Te));d!==e;)u.push(d),d=o.charAt(c),Ie.test(d)?c++:(d=e,g===0&&_(Te));if(o.charCodeAt(c)===46?(d=p,c++):(d=e,g===0&&_(Kt)),d!==e){for(k=j(),w=[],M=o.charAt(c),it.test(M)?c++:(M=e,g===0&&_(ut));M!==e;)w.push(M),M=o.charAt(c),it.test(M)?c++:(M=e,g===0&&_(ut));u=[u,d,k,w],l=u}else c=l,l=e;return g--,l===e&&(u=e,g===0&&_(Ft)),l}function qs(){var l,u,d,k,w,M;if(g++,l=c,u=c,o.substr(c,5)===f?(d=f,c+=5):(d=e,g===0&&_(Gt)),d===e&&(o.substr(c,3)===E?(d=E,c+=3):(d=e,g===0&&_(zt)),d===e&&(o.substr(c,5)===m?(d=m,c+=5):(d=e,g===0&&_(jt)),d===e&&(o.substr(c,3)===A?(d=A,c+=3):(d=e,g===0&&_(Vt)),d===e))))if(d=c,k=o.charAt(c),W.test(k)?c++:(k=e,g===0&&_(Be)),k!==e){if(w=[],M=o.charAt(c),rt.test(M)?c++:(M=e,g===0&&_(dt)),M!==e)for(;M!==e;)w.push(M),M=o.charAt(c),rt.test(M)?c++:(M=e,g===0&&_(dt));else w=e;w!==e?(k=[k,w],d=k):(c=d,d=e)}else c=d,d=e;return d!==e?(k=o.charAt(c),Ot.test(k)?c++:(k=e,g===0&&_(Qt)),k===e&&(k=null),d=[d,k],u=d):(c=u,u=e),u!==e?l=o.substring(l,c):l=u,g--,l===e&&(u=e,g===0&&_(Bt)),l}function xs(){var l,u,d;for(g++,l=c,u=[],d=o.charAt(c),nt.test(d)?c++:(d=e,g===0&&_(pt));d!==e;)u.push(d),u.length>=2?d=e:(d=o.charAt(c),nt.test(d)?c++:(d=e,g===0&&_(pt)));return u.length<1?(c=l,l=e):l=u,g--,l===e&&(u=e,g===0&&_(Ht)),l}function Et(){var l,u,d,k,w;if(g++,l=c,j(),o.charCodeAt(c)===36?(u=S,c++):(u=e,g===0&&_(Wt)),u!==e){if(d=c,k=[],w=o.charAt(c),Ie.test(w)?c++:(w=e,g===0&&_(Te)),w!==e)for(;w!==e;)k.push(w),w=o.charAt(c),Ie.test(w)?c++:(w=e,g===0&&_(Te));else k=e;k!==e?d=o.substring(d,c):d=k,d!==e?l=vs(d):(c=l,l=e)}else c=l,l=e;return g--,l===e&&g===0&&_(Yt),l}function Ge(){var l;return l=Ms(),l===e&&(l=Ls()),l}function Ms(){var l,u,d,k,w;if(g++,l=c,o.charCodeAt(c)===123?(u=N,c++):(u=e,g===0&&_(Zt)),u!==e){for(d=c,k=[],w=o.charAt(c),ot.test(w)?c++:(w=e,g===0&&_(ft));w!==e;)k.push(w),w=o.charAt(c),ot.test(w)?c++:(w=e,g===0&&_(ft));d=o.substring(d,c),o.charCodeAt(c)===125?(k=x,c++):(k=e,g===0&&_(Jt)),k!==e?l=bs(d):(c=l,l=e)}else c=l,l=e;return g--,l===e&&(u=e,g===0&&_(Xt)),l}function Ls(){var l,u,d,k,w;if(g++,l=c,o.charCodeAt(c)===59?(u=J,c++):(u=e,g===0&&_(ts)),u!==e){for(d=c,k=[],w=o.charAt(c),at.test(w)?c++:(w=e,g===0&&_(mt));w!==e;)k.push(w),w=o.charAt(c),at.test(w)?c++:(w=e,g===0&&_(mt));d=o.substring(d,c),l=_s(d)}else c=l,l=e;return g--,l===e&&(u=e,g===0&&_(es)),l}function Ct(){var l,u,d,k;return g++,l=c,j(),o.charCodeAt(c)===40?(u=y,c++):(u=e,g===0&&_(is)),u!==e?(d=St(),d!==e?(j(),o.charCodeAt(c)===41?(k=b,c++):(k=e,g===0&&_(rs)),k!==e?l=ks(d):(c=l,l=e)):(c=l,l=e)):(c=l,l=e),g--,l===e&&g===0&&_(ss),l}function As(){var l,u,d;return g++,l=c,o.substr(c,3)===q?(u=q,c+=3):(u=e,g===0&&_(os)),u===e&&(o.substr(c,3)===C?(u=C,c+=3):(u=e,g===0&&_(as)),u===e&&(o.substr(c,7)===R?(u=R,c+=7):(u=e,g===0&&_(ls)),u===e&&(o.charCodeAt(c)===42?(u=Y,c++):(u=e,g===0&&_(hs))))),u!==e?(j(),d=Ge(),d===e&&(d=null),l=Ss(u,d)):(c=l,l=e),g--,l===e&&(u=e,g===0&&_(ns)),l}function j(){var l,u;for(g++,l=[],u=o.charAt(c),lt.test(u)?c++:(u=e,g===0&&_(gt));u!==e;)l.push(u),u=o.charAt(c),lt.test(u)?c++:(u=e,g===0&&_(gt));return g--,u=e,g===0&&_(cs),l}if(_e=r(),t.peg$library)return{peg$result:_e,peg$currPos:c,peg$FAILED:e,peg$maxFailExpected:qe,peg$maxFailPos:se};if(_e!==e&&c===o.length)return _e;throw _e!==e&&c<o.length&&_(ws()),Es(qe,se<o.length?o.charAt(se):null,se<o.length?bt(se,se+1):bt(se,se))}var De=BigInt("0xffffffffffffffff");function He(o,t){return(o<<t|o>>BigInt(64)-t)&BigInt("0xffffffffffffffff")}function Tt(o,t){return o*t&De}function zs(o){return function(){let t=BigInt(o&De),e=BigInt(o>>BigInt(64)&De),s=Tt(He(Tt(t,BigInt(5)),BigInt(7)),BigInt(9));return e^=t,t=(He(t,BigInt(24))^e^e<<BigInt(16))&De,e=He(e,BigInt(37)),o=e<<BigInt(64)|t,s}}var Fe=zs(BigInt("0xa187eb39cdcaed8f31c4b365b102e01e")),js=Array.from({length:2},()=>Array.from({length:6},()=>Array.from({length:128},()=>Fe()))),Vs=Array.from({length:8},()=>Fe()),Qs=Array.from({length:16},()=>Fe()),Ye=Fe(),z="w",X="b",$="p",et="n",Ue="b",Ee="r",he="q",D="k",We="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",ve=class{constructor(t,e){O(this,"color");O(this,"from");O(this,"to");O(this,"piece");O(this,"captured");O(this,"promotion");O(this,"flags");O(this,"san");O(this,"lan");O(this,"before");O(this,"after");let{color:s,piece:i,from:r,to:n,flags:a,captured:h,promotion:p}=e,f=K(r),E=K(n);this.color=s,this.piece=i,this.from=f,this.to=E,this.san=t._moveToSan(e,t._moves({legal:!0})),this.lan=f+E,this.before=t.fen(),t._makeMove(e),this.after=t.fen(),t._undoMove(),this.flags="";for(let m in I)I[m]&a&&(this.flags+=de[m]);h&&(this.captured=h),p&&(this.promotion=p,this.lan+=p)}isCapture(){return this.flags.indexOf(de.CAPTURE)>-1}isPromotion(){return this.flags.indexOf(de.PROMOTION)>-1}isEnPassant(){return this.flags.indexOf(de.EP_CAPTURE)>-1}isKingsideCastle(){return this.flags.indexOf(de.KSIDE_CASTLE)>-1}isQueensideCastle(){return this.flags.indexOf(de.QSIDE_CASTLE)>-1}isBigPawn(){return this.flags.indexOf(de.BIG_PAWN)>-1}},G=-1,de={NORMAL:"n",CAPTURE:"c",BIG_PAWN:"b",EP_CAPTURE:"e",PROMOTION:"p",KSIDE_CASTLE:"k",QSIDE_CASTLE:"q",NULL_MOVE:"-"};var I={NORMAL:1,CAPTURE:2,BIG_PAWN:4,EP_CAPTURE:8,PROMOTION:16,KSIDE_CASTLE:32,QSIDE_CASTLE:64,NULL_MOVE:128},tt={Event:"?",Site:"?",Date:"????.??.??",Round:"?",White:"?",Black:"?",Result:"*"},Hs={WhiteTitle:null,BlackTitle:null,WhiteElo:null,BlackElo:null,WhiteUSCF:null,BlackUSCF:null,WhiteNA:null,BlackNA:null,WhiteType:null,BlackType:null,EventDate:null,EventSponsor:null,Section:null,Stage:null,Board:null,Opening:null,Variation:null,SubVariation:null,ECO:null,NIC:null,Time:null,UTCTime:null,UTCDate:null,TimeControl:null,SetUp:null,FEN:null,Termination:null,Annotator:null,Mode:null,PlyCount:null},Ys={...tt,...Hs},P={a8:0,b8:1,c8:2,d8:3,e8:4,f8:5,g8:6,h8:7,a7:16,b7:17,c7:18,d7:19,e7:20,f7:21,g7:22,h7:23,a6:32,b6:33,c6:34,d6:35,e6:36,f6:37,g6:38,h6:39,a5:48,b5:49,c5:50,d5:51,e5:52,f5:53,g5:54,h5:55,a4:64,b4:65,c4:66,d4:67,e4:68,f4:69,g4:70,h4:71,a3:80,b3:81,c3:82,d3:83,e3:84,f3:85,g3:86,h3:87,a2:96,b2:97,c2:98,d2:99,e2:100,f2:101,g2:102,h2:103,a1:112,b1:113,c1:114,d1:115,e1:116,f1:117,g1:118,h1:119},Xe={b:[16,32,17,15],w:[-16,-32,-17,-15]},qt={n:[-18,-33,-31,-14,18,33,31,14],b:[-17,-15,17,15],r:[-16,1,16,-1],q:[-17,-16,-15,1,17,16,15,-1],k:[-17,-16,-15,1,17,16,15,-1]},Ws=[20,0,0,0,0,0,0,24,0,0,0,0,0,0,20,0,0,20,0,0,0,0,0,24,0,0,0,0,0,20,0,0,0,0,20,0,0,0,0,24,0,0,0,0,20,0,0,0,0,0,0,20,0,0,0,24,0,0,0,20,0,0,0,0,0,0,0,0,20,0,0,24,0,0,20,0,0,0,0,0,0,0,0,0,0,20,2,24,2,20,0,0,0,0,0,0,0,0,0,0,0,2,53,56,53,2,0,0,0,0,0,0,24,24,24,24,24,24,56,0,56,24,24,24,24,24,24,0,0,0,0,0,0,2,53,56,53,2,0,0,0,0,0,0,0,0,0,0,0,20,2,24,2,20,0,0,0,0,0,0,0,0,0,0,20,0,0,24,0,0,20,0,0,0,0,0,0,0,0,20,0,0,0,24,0,0,0,20,0,0,0,0,0,0,20,0,0,0,0,24,0,0,0,0,20,0,0,0,0,20,0,0,0,0,0,24,0,0,0,0,0,20,0,0,20,0,0,0,0,0,0,24,0,0,0,0,0,0,20],Xs=[17,0,0,0,0,0,0,16,0,0,0,0,0,0,15,0,0,17,0,0,0,0,0,16,0,0,0,0,0,15,0,0,0,0,17,0,0,0,0,16,0,0,0,0,15,0,0,0,0,0,0,17,0,0,0,16,0,0,0,15,0,0,0,0,0,0,0,0,17,0,0,16,0,0,15,0,0,0,0,0,0,0,0,0,0,17,0,16,0,15,0,0,0,0,0,0,0,0,0,0,0,0,17,16,15,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0,0,0,-15,-16,-17,0,0,0,0,0,0,0,0,0,0,0,0,-15,0,-16,0,-17,0,0,0,0,0,0,0,0,0,0,-15,0,0,-16,0,0,-17,0,0,0,0,0,0,0,0,-15,0,0,0,-16,0,0,0,-17,0,0,0,0,0,0,-15,0,0,0,0,-16,0,0,0,0,-17,0,0,0,0,-15,0,0,0,0,0,-16,0,0,0,0,0,-17,0,0,-15,0,0,0,0,0,0,-16,0,0,0,0,0,0,-17],Zs={p:1,n:2,b:4,r:8,q:16,k:32},Js="pnbrqkPNBRQK",xt=[et,Ue,Ee,he],ei=7,ti=6,si=1,ii=0,Re={[D]:I.KSIDE_CASTLE,[he]:I.QSIDE_CASTLE},ae={w:[{square:P.a1,flag:I.QSIDE_CASTLE},{square:P.h1,flag:I.KSIDE_CASTLE}],b:[{square:P.a8,flag:I.QSIDE_CASTLE},{square:P.h8,flag:I.KSIDE_CASTLE}]},ri={b:si,w:ti},Ze="--";function pe(o){return o>>4}function Ce(o){return o&15}function Lt(o){return"0123456789".indexOf(o)!==-1}function K(o){let t=Ce(o),e=pe(o);return"abcdefgh".substring(t,t+1)+"87654321".substring(e,e+1)}function we(o){return o===z?X:z}function ni(o){let t=o.split(/\s+/);if(t.length!==6)return{ok:!1,error:"Invalid FEN: must contain six space-delimited fields"};let e=parseInt(t[5],10);if(isNaN(e)||e<=0)return{ok:!1,error:"Invalid FEN: move number must be a positive integer"};let s=parseInt(t[4],10);if(isNaN(s)||s<0)return{ok:!1,error:"Invalid FEN: half move counter number must be a non-negative integer"};if(!/^(-|[abcdefgh][36])$/.test(t[3]))return{ok:!1,error:"Invalid FEN: en-passant square is invalid"};if(/[^kKqQ-]/.test(t[2]))return{ok:!1,error:"Invalid FEN: castling availability is invalid"};if(!/^(w|b)$/.test(t[1]))return{ok:!1,error:"Invalid FEN: side-to-move is invalid"};let i=t[0].split("/");if(i.length!==8)return{ok:!1,error:"Invalid FEN: piece data does not contain 8 '/'-delimited rows"};for(let n=0;n<i.length;n++){let a=0,h=!1;for(let p=0;p<i[n].length;p++)if(Lt(i[n][p])){if(h)return{ok:!1,error:"Invalid FEN: piece data is invalid (consecutive number)"};a+=parseInt(i[n][p],10),h=!0}else{if(!/^[prnbqkPRNBQK]$/.test(i[n][p]))return{ok:!1,error:"Invalid FEN: piece data is invalid (invalid piece)"};a+=1,h=!1}if(a!==8)return{ok:!1,error:"Invalid FEN: piece data is invalid (too many squares in rank)"}}if(t[3][1]=="3"&&t[1]=="w"||t[3][1]=="6"&&t[1]=="b")return{ok:!1,error:"Invalid FEN: illegal en-passant square"};let r=[{color:"white",regex:/K/g},{color:"black",regex:/k/g}];for(let{color:n,regex:a}of r){if(!a.test(t[0]))return{ok:!1,error:`Invalid FEN: missing ${n} king`};if((t[0].match(a)||[]).length>1)return{ok:!1,error:`Invalid FEN: too many ${n} kings`}}return Array.from(i[0]+i[7]).some(n=>n.toUpperCase()==="P")?{ok:!1,error:"Invalid FEN: some pawns are on the edge rows"}:{ok:!0}}function oi(o,t){let e=o.from,s=o.to,i=o.piece,r=0,n=0,a=0;for(let h=0,p=t.length;h<p;h++){let f=t[h].from,E=t[h].to,m=t[h].piece;i===m&&e!==f&&s===E&&(r++,pe(e)===pe(f)&&n++,Ce(e)===Ce(f)&&a++)}return r>0?n>0&&a>0?K(e):a>0?K(e).charAt(1):K(e).charAt(0):""}function le(o,t,e,s,i,r=void 0,n=I.NORMAL){let a=pe(s);if(i===$&&(a===ei||a===ii))for(let h=0;h<xt.length;h++){let p=xt[h];o.push({color:t,from:e,to:s,piece:i,captured:r,promotion:p,flags:n|I.PROMOTION})}else o.push({color:t,from:e,to:s,piece:i,captured:r,flags:n})}function Mt(o){let t=o.charAt(0);return t>="a"&&t<="h"?o.match(/[a-h]\d.*[a-h]\d/)?void 0:$:(t=t.toLowerCase(),t==="o"?D:t)}function Je(o){return o.replace(/=/,"").replace(/[+#]?[?!]*$/,"")}var H=class{constructor(t=We,{skipValidation:e=!1}={}){O(this,"_board",new Array(128));O(this,"_turn",z);O(this,"_header",{});O(this,"_kings",{w:G,b:G});O(this,"_epSquare",-1);O(this,"_halfMoves",0);O(this,"_moveNumber",0);O(this,"_history",[]);O(this,"_comments",{});O(this,"_castling",{w:0,b:0});O(this,"_hash",BigInt(0));O(this,"_positionCount",new Map);this.load(t,{skipValidation:e})}clear({preserveHeaders:t=!1}={}){this._board=new Array(128),this._kings={w:G,b:G},this._turn=z,this._castling={w:0,b:0},this._epSquare=G,this._halfMoves=0,this._moveNumber=1,this._history=[],this._comments={},this._header=t?this._header:{...Ys},this._hash=this._computeHash(),this._positionCount=new Map,this._header.SetUp=null,this._header.FEN=null}load(t,{skipValidation:e=!1,preserveHeaders:s=!1}={}){let i=t.split(/\s+/);if(i.length>=2&&i.length<6){let a=["-","-","0","1"];t=i.concat(a.slice(-(6-i.length))).join(" ")}if(i=t.split(/\s+/),!e){let{ok:a,error:h}=ni(t);if(!a)throw new Error(h)}let r=i[0],n=0;this.clear({preserveHeaders:s});for(let a=0;a<r.length;a++){let h=r.charAt(a);if(h==="/")n+=8;else if(Lt(h))n+=parseInt(h,10);else{let p=h<"a"?z:X;this._put({type:h.toLowerCase(),color:p},K(n)),n++}}this._turn=i[1],i[2].indexOf("K")>-1&&(this._castling.w|=I.KSIDE_CASTLE),i[2].indexOf("Q")>-1&&(this._castling.w|=I.QSIDE_CASTLE),i[2].indexOf("k")>-1&&(this._castling.b|=I.KSIDE_CASTLE),i[2].indexOf("q")>-1&&(this._castling.b|=I.QSIDE_CASTLE),this._epSquare=i[3]==="-"?G:P[i[3]],this._halfMoves=parseInt(i[4],10),this._moveNumber=parseInt(i[5],10),this._hash=this._computeHash(),this._updateSetup(t),this._incPositionCount()}fen({forceEnpassantSquare:t=!1}={}){var n,a;let e=0,s="";for(let h=P.a8;h<=P.h1;h++){if(this._board[h]){e>0&&(s+=e,e=0);let{color:p,type:f}=this._board[h];s+=p===z?f.toUpperCase():f.toLowerCase()}else e++;h+1&136&&(e>0&&(s+=e),h!==P.h1&&(s+="/"),e=0,h+=8)}let i="";this._castling[z]&I.KSIDE_CASTLE&&(i+="K"),this._castling[z]&I.QSIDE_CASTLE&&(i+="Q"),this._castling[X]&I.KSIDE_CASTLE&&(i+="k"),this._castling[X]&I.QSIDE_CASTLE&&(i+="q"),i=i||"-";let r="-";if(this._epSquare!==G)if(t)r=K(this._epSquare);else{let h=this._epSquare+(this._turn===z?16:-16),p=[h+1,h-1];for(let f of p){if(f&136)continue;let E=this._turn;if(((n=this._board[f])==null?void 0:n.color)===E&&((a=this._board[f])==null?void 0:a.type)===$){this._makeMove({color:E,from:f,to:this._epSquare,piece:$,captured:$,flags:I.EP_CAPTURE});let m=!this._isKingAttacked(E);if(this._undoMove(),m){r=K(this._epSquare);break}}}}return[s,this._turn,i,r,this._halfMoves,this._moveNumber].join(" ")}_pieceKey(t){if(!this._board[t])return BigInt(0);let{color:e,type:s}=this._board[t],i={w:0,b:1}[e],r={p:0,n:1,b:2,r:3,q:4,k:5}[s];return js[i][r][t]}_epKey(){return this._epSquare===G?BigInt(0):Vs[this._epSquare&7]}_castlingKey(){let t=this._castling.w>>5|this._castling.b>>3;return Qs[t]}_computeHash(){let t=BigInt(0);for(let e=P.a8;e<=P.h1;e++){if(e&136){e+=7;continue}this._board[e]&&(t^=this._pieceKey(e))}return t^=this._epKey(),t^=this._castlingKey(),this._turn==="b"&&(t^=Ye),t}_updateSetup(t){this._history.length>0||(t!==We?(this._header.SetUp="1",this._header.FEN=t):(this._header.SetUp=null,this._header.FEN=null))}reset(){this.load(We)}get(t){return this._board[P[t]]}findPiece(t){var s;let e=[];for(let i=P.a8;i<=P.h1;i++){if(i&136){i+=7;continue}!this._board[i]||((s=this._board[i])==null?void 0:s.color)!==t.color||this._board[i].color===t.color&&this._board[i].type===t.type&&e.push(K(i))}return e}put({type:t,color:e},s){return this._put({type:t,color:e},s)?(this._updateCastlingRights(),this._updateEnPassantSquare(),this._updateSetup(this.fen()),!0):!1}_set(t,e){this._hash^=this._pieceKey(t),this._board[t]=e,this._hash^=this._pieceKey(t)}_put({type:t,color:e},s){if(Js.indexOf(t.toLowerCase())===-1||!(s in P))return!1;let i=P[s];if(t==D&&!(this._kings[e]==G||this._kings[e]==i))return!1;let r=this._board[i];return r&&r.type===D&&(this._kings[r.color]=G),this._set(i,{type:t,color:e}),t===D&&(this._kings[e]=i),!0}_clear(t){this._hash^=this._pieceKey(t),delete this._board[t]}remove(t){let e=this.get(t);return this._clear(P[t]),e&&e.type===D&&(this._kings[e.color]=G),this._updateCastlingRights(),this._updateEnPassantSquare(),this._updateSetup(this.fen()),e}_updateCastlingRights(){var s,i,r,n,a,h,p,f,E,m,A,S;this._hash^=this._castlingKey();let t=((s=this._board[P.e1])==null?void 0:s.type)===D&&((i=this._board[P.e1])==null?void 0:i.color)===z,e=((r=this._board[P.e8])==null?void 0:r.type)===D&&((n=this._board[P.e8])==null?void 0:n.color)===X;(!t||((a=this._board[P.a1])==null?void 0:a.type)!==Ee||((h=this._board[P.a1])==null?void 0:h.color)!==z)&&(this._castling.w&=-65),(!t||((p=this._board[P.h1])==null?void 0:p.type)!==Ee||((f=this._board[P.h1])==null?void 0:f.color)!==z)&&(this._castling.w&=-33),(!e||((E=this._board[P.a8])==null?void 0:E.type)!==Ee||((m=this._board[P.a8])==null?void 0:m.color)!==X)&&(this._castling.b&=-65),(!e||((A=this._board[P.h8])==null?void 0:A.type)!==Ee||((S=this._board[P.h8])==null?void 0:S.color)!==X)&&(this._castling.b&=-33),this._hash^=this._castlingKey()}_updateEnPassantSquare(){var r,n;if(this._epSquare===G)return;let t=this._epSquare+(this._turn===z?-16:16),e=this._epSquare+(this._turn===z?16:-16),s=[e+1,e-1];if(this._board[t]!==null||this._board[this._epSquare]!==null||((r=this._board[e])==null?void 0:r.color)!==we(this._turn)||((n=this._board[e])==null?void 0:n.type)!==$){this._hash^=this._epKey(),this._epSquare=G;return}let i=a=>{var h,p;return!(a&136)&&((h=this._board[a])==null?void 0:h.color)===this._turn&&((p=this._board[a])==null?void 0:p.type)===$};s.some(i)||(this._hash^=this._epKey(),this._epSquare=G)}_attacked(t,e,s){let i=[];for(let r=P.a8;r<=P.h1;r++){if(r&136){r+=7;continue}if(this._board[r]===void 0||this._board[r].color!==t)continue;let n=this._board[r],a=r-e;if(a===0)continue;let h=a+119;if(Ws[h]&Zs[n.type]){if(n.type===$){if(a>0&&n.color===z||a<=0&&n.color===X)if(s)i.push(K(r));else return!0;continue}if(n.type==="n"||n.type==="k")if(s){i.push(K(r));continue}else return!0;let p=Xs[h],f=r+p,E=!1;for(;f!==e;){if(this._board[f]!=null){E=!0;break}f+=p}if(!E)if(s){i.push(K(r));continue}else return!0}}return s?i:!1}attackers(t,e){return e?this._attacked(e,P[t],!0):this._attacked(this._turn,P[t],!0)}_isKingAttacked(t){let e=this._kings[t];return e===-1?!1:this._attacked(we(t),e)}hash(){return this._hash.toString(16)}isAttacked(t,e){return this._attacked(e,P[t])}isCheck(){return this._isKingAttacked(this._turn)}inCheck(){return this.isCheck()}isCheckmate(){return this.isCheck()&&this._moves().length===0}isStalemate(){return!this.isCheck()&&this._moves().length===0}isInsufficientMaterial(){let t={b:0,n:0,r:0,q:0,k:0,p:0},e=[],s=0,i=0;for(let r=P.a8;r<=P.h1;r++){if(i=(i+1)%2,r&136){r+=7;continue}let n=this._board[r];n&&(t[n.type]=n.type in t?t[n.type]+1:1,n.type===Ue&&e.push(i),s++)}if(s===2)return!0;if(s===3&&(t[Ue]===1||t[et]===1))return!0;if(s===t[Ue]+2){let r=0,n=e.length;for(let a=0;a<n;a++)r+=e[a];if(r===0||r===n)return!0}return!1}isThreefoldRepetition(){return this._getPositionCount(this._hash)>=3}isDrawByFiftyMoves(){return this._halfMoves>=100}isDraw(){return this.isDrawByFiftyMoves()||this.isStalemate()||this.isInsufficientMaterial()||this.isThreefoldRepetition()}isGameOver(){return this.isCheckmate()||this.isDraw()}moves({verbose:t=!1,square:e=void 0,piece:s=void 0}={}){let i=this._moves({square:e,piece:s});return t?i.map(r=>new ve(this,r)):i.map(r=>this._moveToSan(r,i))}_moves({legal:t=!0,piece:e=void 0,square:s=void 0}={}){var A;let i=s?s.toLowerCase():void 0,r=e==null?void 0:e.toLowerCase(),n=[],a=this._turn,h=we(a),p=P.a8,f=P.h1,E=!1;if(i)if(i in P)p=f=P[i],E=!0;else return[];for(let S=p;S<=f;S++){if(S&136){S+=7;continue}if(!this._board[S]||this._board[S].color===h)continue;let{type:N}=this._board[S],x;if(N===$){if(r&&r!==N)continue;x=S+Xe[a][0],this._board[x]||(le(n,a,S,x,$),x=S+Xe[a][1],ri[a]===pe(S)&&!this._board[x]&&le(n,a,S,x,$,void 0,I.BIG_PAWN));for(let J=2;J<4;J++)x=S+Xe[a][J],!(x&136)&&(((A=this._board[x])==null?void 0:A.color)===h?le(n,a,S,x,$,this._board[x].type,I.CAPTURE):x===this._epSquare&&le(n,a,S,x,$,$,I.EP_CAPTURE))}else{if(r&&r!==N)continue;for(let J=0,y=qt[N].length;J<y;J++){let b=qt[N][J];for(x=S;x+=b,!(x&136);){if(!this._board[x])le(n,a,S,x,N);else{if(this._board[x].color===a)break;le(n,a,S,x,N,this._board[x].type,I.CAPTURE);break}if(N===et||N===D)break}}}}if((r===void 0||r===D)&&(!E||f===this._kings[a])){if(this._castling[a]&I.KSIDE_CASTLE){let S=this._kings[a],N=S+2;!this._board[S+1]&&!this._board[N]&&!this._attacked(h,this._kings[a])&&!this._attacked(h,S+1)&&!this._attacked(h,N)&&le(n,a,this._kings[a],N,D,void 0,I.KSIDE_CASTLE)}if(this._castling[a]&I.QSIDE_CASTLE){let S=this._kings[a],N=S-2;!this._board[S-1]&&!this._board[S-2]&&!this._board[S-3]&&!this._attacked(h,this._kings[a])&&!this._attacked(h,S-1)&&!this._attacked(h,N)&&le(n,a,this._kings[a],N,D,void 0,I.QSIDE_CASTLE)}}if(!t||this._kings[a]===-1)return n;let m=[];for(let S=0,N=n.length;S<N;S++)this._makeMove(n[S]),this._isKingAttacked(a)||m.push(n[S]),this._undoMove();return m}move(t,{strict:e=!1}={}){let s=null;if(typeof t=="string")s=this._moveFromSan(t,e);else if(t===null)s=this._moveFromSan(Ze,e);else if(typeof t=="object"){let r=this._moves();for(let n=0,a=r.length;n<a;n++)if(t.from===K(r[n].from)&&t.to===K(r[n].to)&&(!("promotion"in r[n])||t.promotion===r[n].promotion)){s=r[n];break}}if(!s)throw typeof t=="string"?new Error(`Invalid move: ${t}`):new Error(`Invalid move: ${JSON.stringify(t)}`);if(this.isCheck()&&s.flags&I.NULL_MOVE)throw new Error("Null move not allowed when in check");let i=new ve(this,s);return this._makeMove(s),this._incPositionCount(),i}_push(t){this._history.push({move:t,kings:{b:this._kings.b,w:this._kings.w},turn:this._turn,castling:{b:this._castling.b,w:this._castling.w},epSquare:this._epSquare,halfMoves:this._halfMoves,moveNumber:this._moveNumber})}_movePiece(t,e){this._hash^=this._pieceKey(t),this._board[e]=this._board[t],delete this._board[t],this._hash^=this._pieceKey(e)}_makeMove(t){var i,r,n,a;let e=this._turn,s=we(e);if(this._push(t),t.flags&I.NULL_MOVE){e===X&&this._moveNumber++,this._halfMoves++,this._turn=s,this._epSquare=G;return}if(this._hash^=this._epKey(),this._hash^=this._castlingKey(),t.captured&&(this._hash^=this._pieceKey(t.to)),this._movePiece(t.from,t.to),t.flags&I.EP_CAPTURE&&(this._turn===X?this._clear(t.to-16):this._clear(t.to+16)),t.promotion&&(this._clear(t.to),this._set(t.to,{type:t.promotion,color:e})),this._board[t.to].type===D){if(this._kings[e]=t.to,t.flags&I.KSIDE_CASTLE){let h=t.to-1,p=t.to+1;this._movePiece(p,h)}else if(t.flags&I.QSIDE_CASTLE){let h=t.to+1,p=t.to-2;this._movePiece(p,h)}this._castling[e]=0}if(this._castling[e]){for(let h=0,p=ae[e].length;h<p;h++)if(t.from===ae[e][h].square&&this._castling[e]&ae[e][h].flag){this._castling[e]^=ae[e][h].flag;break}}if(this._castling[s]){for(let h=0,p=ae[s].length;h<p;h++)if(t.to===ae[s][h].square&&this._castling[s]&ae[s][h].flag){this._castling[s]^=ae[s][h].flag;break}}if(this._hash^=this._castlingKey(),t.flags&I.BIG_PAWN){let h;e===X?h=t.to-16:h=t.to+16,!(t.to-1&136)&&((i=this._board[t.to-1])==null?void 0:i.type)===$&&((r=this._board[t.to-1])==null?void 0:r.color)===s||!(t.to+1&136)&&((n=this._board[t.to+1])==null?void 0:n.type)===$&&((a=this._board[t.to+1])==null?void 0:a.color)===s?(this._epSquare=h,this._hash^=this._epKey()):this._epSquare=G}else this._epSquare=G;t.piece===$?this._halfMoves=0:t.flags&(I.CAPTURE|I.EP_CAPTURE)?this._halfMoves=0:this._halfMoves++,e===X&&this._moveNumber++,this._turn=s,this._hash^=Ye}undo(){let t=this._hash,e=this._undoMove();if(e){let s=new ve(this,e);return this._decPositionCount(t),s}return null}_undoMove(){let t=this._history.pop();if(t===void 0)return null;this._hash^=this._epKey(),this._hash^=this._castlingKey();let e=t.move;this._kings=t.kings,this._turn=t.turn,this._castling=t.castling,this._epSquare=t.epSquare,this._halfMoves=t.halfMoves,this._moveNumber=t.moveNumber,this._hash^=this._epKey(),this._hash^=this._castlingKey(),this._hash^=Ye;let s=this._turn,i=we(s);if(e.flags&I.NULL_MOVE)return e;if(this._movePiece(e.to,e.from),e.piece&&(this._clear(e.from),this._set(e.from,{type:e.piece,color:s})),e.captured)if(e.flags&I.EP_CAPTURE){let r;s===X?r=e.to-16:r=e.to+16,this._set(r,{type:$,color:i})}else this._set(e.to,{type:e.captured,color:i});if(e.flags&(I.KSIDE_CASTLE|I.QSIDE_CASTLE)){let r,n;e.flags&I.KSIDE_CASTLE?(r=e.to+1,n=e.to-1):(r=e.to-2,n=e.to+1),this._movePiece(n,r)}return e}pgn({newline:t=`
+`,maxWidth:e=0}={}){let s=[],i=!1;for(let m in this._header)this._header[m]&&s.push(`[${m} "${this._header[m]}"]`+t),i=!0;i&&this._history.length&&s.push(t);let r=m=>{let A=this._comments[this.fen()];if(typeof A!="undefined"){let S=m.length>0?" ":"";m=`${m}${S}{${A}}`}return m},n=[];for(;this._history.length>0;)n.push(this._undoMove());let a=[],h="";for(n.length===0&&a.push(r(""));n.length>0;){h=r(h);let m=n.pop();if(!m)break;if(!this._history.length&&m.color==="b"){let A=`${this._moveNumber}. ...`;h=h?`${h} ${A}`:A}else m.color==="w"&&(h.length&&a.push(h),h=this._moveNumber+".");h=h+" "+this._moveToSan(m,this._moves({legal:!0})),this._makeMove(m)}if(h.length&&a.push(r(h)),a.push(this._header.Result||"*"),e===0)return s.join("")+a.join(" ");let p=function(){return s.length>0&&s[s.length-1]===" "?(s.pop(),!0):!1},f=function(m,A){for(let S of A.split(" "))if(S){if(m+S.length>e){for(;p();)m--;s.push(t),m=0}s.push(S),m+=S.length,s.push(" "),m++}return p()&&m--,m},E=0;for(let m=0;m<a.length;m++){if(E+a[m].length>e&&a[m].includes("{")){E=f(E,a[m]);continue}E+a[m].length>e&&m!==0?(s[s.length-1]===" "&&s.pop(),s.push(t),E=0):m!==0&&(s.push(" "),E++),s.push(a[m]),E+=a[m].length}return s.join("")}header(...t){for(let e=0;e<t.length;e+=2)typeof t[e]=="string"&&typeof t[e+1]=="string"&&(this._header[t[e]]=t[e+1]);return this._header}setHeader(t,e){var s;return this._header[t]=(s=e!=null?e:tt[t])!=null?s:null,this.getHeaders()}removeHeader(t){return t in this._header?(this._header[t]=tt[t]||null,!0):!1}getHeaders(){let t={};for(let[e,s]of Object.entries(this._header))s!==null&&(t[e]=s);return t}loadPgn(t,{strict:e=!1,newlineChar:s=`\r?
+`}={}){s!==`\r?
+`&&(t=t.replace(new RegExp(s,"g"),`
+`));let i=Gs(t);this.reset();let r=i.headers,n="";for(let p in r)p.toLowerCase()==="fen"&&(n=r[p]),this.header(p,r[p]);if(!e)n&&this.load(n,{preserveHeaders:!0});else if(r.SetUp==="1"){if(!("FEN"in r))throw new Error("Invalid PGN: FEN tag must be supplied with SetUp tag");this.load(r.FEN,{preserveHeaders:!0})}let a=i.root;for(;a;){if(a.move){let p=this._moveFromSan(a.move,e);if(p==null)throw new Error(`Invalid move in PGN: ${a.move}`);this._makeMove(p),this._incPositionCount()}a.comment!==void 0&&(this._comments[this.fen()]=a.comment),a=a.variations[0]}let h=i.result;h&&Object.keys(this._header).length&&this._header.Result!==h&&this.setHeader("Result",h)}_moveToSan(t,e){let s="";if(t.flags&I.KSIDE_CASTLE)s="O-O";else if(t.flags&I.QSIDE_CASTLE)s="O-O-O";else{if(t.flags&I.NULL_MOVE)return Ze;if(t.piece!==$){let i=oi(t,e);s+=t.piece.toUpperCase()+i}t.flags&(I.CAPTURE|I.EP_CAPTURE)&&(t.piece===$&&(s+=K(t.from)[0]),s+="x"),s+=K(t.to),t.promotion&&(s+="="+t.promotion.toUpperCase())}return this._makeMove(t),this.isCheck()&&(this.isCheckmate()?s+="#":s+="+"),this._undoMove(),s}_moveFromSan(t,e=!1){let s=Je(t);if(e||(s==="0-0"?s="O-O":s==="0-0-0"&&(s="O-O-O")),s==Ze)return{color:this._turn,from:0,to:0,piece:"k",flags:I.NULL_MOVE};let i=Mt(s),r=this._moves({legal:!0,piece:i});for(let m=0,A=r.length;m<A;m++)if(s===Je(this._moveToSan(r[m],r)))return r[m];if(e)return null;let n,a,h,p,f,E=!1;if(a=s.match(/([pnbrqkPNBRQK])?([a-h][1-8])x?-?([a-h][1-8])([qrbnQRBN])?/),a?(n=a[1],h=a[2],p=a[3],f=a[4],h.length==1&&(E=!0)):(a=s.match(/([pnbrqkPNBRQK])?([a-h]?[1-8]?)x?-?([a-h][1-8])([qrbnQRBN])?/),a&&(n=a[1],h=a[2],p=a[3],f=a[4],h.length==1&&(E=!0))),i=Mt(s),r=this._moves({legal:!0,piece:n||i}),!p)return null;for(let m=0,A=r.length;m<A;m++)if(h){if((!n||n.toLowerCase()==r[m].piece)&&P[h]==r[m].from&&P[p]==r[m].to&&(!f||f.toLowerCase()==r[m].promotion))return r[m];if(E){let S=K(r[m].from);if((!n||n.toLowerCase()==r[m].piece)&&P[p]==r[m].to&&(h==S[0]||h==S[1])&&(!f||f.toLowerCase()==r[m].promotion))return r[m]}}else if(s===Je(this._moveToSan(r[m],r)).replace("x",""))return r[m];return null}ascii(){let t=`   +------------------------+
+`;for(let e=P.a8;e<=P.h1;e++){if(Ce(e)===0&&(t+=" "+"87654321"[pe(e)]+" |"),this._board[e]){let s=this._board[e].type,r=this._board[e].color===z?s.toUpperCase():s.toLowerCase();t+=" "+r+" "}else t+=" . ";e+1&136&&(t+=`|
+`,e+=8)}return t+=`   +------------------------+
+`,t+="     a  b  c  d  e  f  g  h",t}perft(t){let e=this._moves({legal:!1}),s=0,i=this._turn;for(let r=0,n=e.length;r<n;r++)this._makeMove(e[r]),this._isKingAttacked(i)||(t-1>0?s+=this.perft(t-1):s++),this._undoMove();return s}setTurn(t){return this._turn==t?!1:(this.move("--"),!0)}turn(){return this._turn}board(){let t=[],e=[];for(let s=P.a8;s<=P.h1;s++)this._board[s]==null?e.push(null):e.push({square:K(s),type:this._board[s].type,color:this._board[s].color}),s+1&136&&(t.push(e),e=[],s+=8);return t}squareColor(t){if(t in P){let e=P[t];return(pe(e)+Ce(e))%2===0?"light":"dark"}return null}history({verbose:t=!1}={}){let e=[],s=[];for(;this._history.length>0;)e.push(this._undoMove());for(;;){let i=e.pop();if(!i)break;t?s.push(new ve(this,i)):s.push(this._moveToSan(i,this._moves())),this._makeMove(i)}return s}_getPositionCount(t){var e;return(e=this._positionCount.get(t))!=null?e:0}_incPositionCount(){var t;this._positionCount.set(this._hash,((t=this._positionCount.get(this._hash))!=null?t:0)+1)}_decPositionCount(t){var s;let e=(s=this._positionCount.get(t))!=null?s:0;e===1?this._positionCount.delete(t):this._positionCount.set(t,e-1)}_pruneComments(){let t=[],e={},s=i=>{i in this._comments&&(e[i]=this._comments[i])};for(;this._history.length>0;)t.push(this._undoMove());for(s(this.fen());;){let i=t.pop();if(!i)break;this._makeMove(i),s(this.fen())}this._comments=e}getComment(){return this._comments[this.fen()]}setComment(t){this._comments[this.fen()]=t.replace("{","[").replace("}","]")}deleteComment(){return this.removeComment()}removeComment(){let t=this._comments[this.fen()];return delete this._comments[this.fen()],t}getComments(){return this._pruneComments(),Object.keys(this._comments).map(t=>({fen:t,comment:this._comments[t]}))}deleteComments(){return this.removeComments()}removeComments(){return this._pruneComments(),Object.keys(this._comments).map(t=>{let e=this._comments[t];return delete this._comments[t],{fen:t,comment:e}})}setCastlingRights(t,e){for(let i of[D,he])e[i]!==void 0&&(e[i]?this._castling[t]|=Re[i]:this._castling[t]&=~Re[i]);this._updateCastlingRights();let s=this.getCastlingRights(t);return(e[D]===void 0||e[D]===s[D])&&(e[he]===void 0||e[he]===s[he])}getCastlingRights(t){return{[D]:(this._castling[t]&Re[D])!==0,[he]:(this._castling[t]&Re[he])!==0}}moveNumber(){return this._moveNumber}};var Z=[["couloir","Le mat du couloir",1,"6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1","Le roi noir est enferm\xE9 derri\xE8re ses propres pions : une tour sur la derni\xE8re rang\xE9e suffit."],["berger","Le coup du berger",1,"r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4","La dame, prot\xE9g\xE9e par le fou, prend en f7 : le pi\xE8ge le plus c\xE9l\xE8bre des d\xE9butants."],["baiser","Le baiser de la dame",1,"6k1/5p1p/5PpQ/8/8/8/8/6K1 w - - 0 1","La dame vient se coller au roi, prot\xE9g\xE9e par le pion f6. Impossible de la prendre."],["escalier","Le mat de l'escalier",1,"k7/8/1R6/8/8/8/8/1R4K1 w - - 0 1","Une tour coupe la colonne, l'autre donne \xE9chec : les deux tours travaillent ensemble."],["arabe","Le mat arabe",1,"7k/8/5N2/8/8/8/7R/6K1 w - - 0 1","La tour donne \xE9chec en h7, prot\xE9g\xE9e par le cavalier qui contr\xF4le aussi g8."],["etouffe","Le mat \xE9touff\xE9",1,"6rk/6pp/7N/8/8/8/8/6K1 w - - 0 1","Le roi est \xE9touff\xE9 par ses propres pi\xE8ces : seul le cavalier peut l'atteindre."],["roidame","Roi et dame",1,"7k/8/6K1/8/8/8/8/Q7 w - - 0 1","Avec l'aide du roi blanc, la dame suffit pour mater. Une finale \xE0 conna\xEEtre par c\u0153ur."],["anastasie","Le mat d'Anastasie",1,"8/4N1pk/8/8/8/6K1/8/R7 w - - 0 1","La tour arrive sur la colonne h. Le cavalier en e7 contr\xF4le g8 et g6, et le pion g7 bloque son propre roi."],["boden","Le mat de Boden",1,"2kr4/3p4/8/8/5B2/8/8/4KB2 w - - 0 1","Les deux fous se croisent : l'un donne \xE9chec en a6, l'autre contr\xF4le b8 et c7."],["coindame","La dame dans le coin",1,"k7/8/1K6/8/8/8/8/7Q w - - 0 1","Le roi blanc contr\xF4le a7 et b7 : la dame n'a plus qu'\xE0 donner \xE9chec."],["couloirdame","Le couloir avec la dame",1,"3r2k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1","La dame prend la tour en d8 : la derni\xE8re rang\xE9e est mortelle pour le roi noir."],["promotion","La promotion qui mate",1,"k7/2P5/1K6/8/8/8/8/8 w - - 0 1","Le pion se transforme avec \xE9chec, et le roi blanc garde toutes les cases de fuite."],["opera","Le mat de l'op\xE9ra",1,"4k3/5p2/8/6B1/8/8/8/3R2K1 w - - 0 1","La tour donne \xE9chec en d8, prot\xE9g\xE9e par le fou qui contr\xF4le aussi e7. Un motif rendu c\xE9l\xE8bre par Morphy."],["diagonale","La grande diagonale",1,"6k1/5p1p/6p1/8/8/2B5/8/3Q2K1 w - - 0 1","La dame donne \xE9chec sur la derni\xE8re rang\xE9e pendant que le fou, sur la grande diagonale, interdit g7."],["damiano","Le mat de Damiano",1,"5rk1/5p2/6P1/8/8/8/8/6KQ w - - 0 1","La dame se pose en h7, prot\xE9g\xE9e par le pion g6 : le roi noir est pris dans sa propre forteresse."],["epaulettes","Le mat des \xE9paulettes",1,"3rkr2/8/8/8/8/1Q6/8/6K1 w - - 0 1","Les deux tours noires bloquent leur propre roi, comme des \xE9paulettes : la dame mate en e6."],["tourcoin","Roi et tour",1,"k7/8/1K6/8/8/8/8/7R w - - 0 1","Le roi blanc garde les cases de fuite, la tour termine sur la derni\xE8re rang\xE9e."],["rapide","Le mat le plus rapide",1,"rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq g3 0 2","Apr\xE8s seulement deux coups des blancs, la dame noire mate en h4 : c'est le mat le plus rapide possible aux \xE9checs."],["couloirnoir","Le couloir, c\xF4t\xE9 noir",1,"r5k1/5ppp/8/8/8/8/5PPP/6K1 b - - 0 1","M\xEAme motif que le mat du couloir, mais cette fois c'est aux noirs de le trouver."],["etouffenoir","L'\xE9touff\xE9, c\xF4t\xE9 noir",1,"6k1/8/8/8/8/7n/6PP/6RK b - - 0 1","Le roi blanc est coinc\xE9 par sa tour et ses pions : le cavalier mate en f2."],["philidor","Le legs de Philidor",2,"r6k/6pp/7N/8/2Q5/8/8/6K1 w - - 0 1","La dame se sacrifie en g8 pour forcer la tour \xE0 boucher la case de fuite, puis le cavalier mate en f7."],["relais","Les tours se relaient",2,"7k/8/8/8/8/8/R7/1R4K1 w - - 0 1","Une tour enferme le roi sur la derni\xE8re rang\xE9e, l'autre vient donner le mat."],["anastasie2","Le sacrifice d'Anastasie",2,"5r1k/4Nppp/8/7Q/8/6R1/8/6K1 w - - 0 1","La dame se sacrifie en h7 pour attirer le roi, puis la tour mate sur la colonne h."],["finaletour","La finale roi et tour",2,"k7/8/2K5/8/8/8/8/7R w - - 0 1","Le roi blanc se rapproche d'abord pour enfermer le roi noir, puis la tour donne le mat."],["legal","Le mat de L\xE9gal",2,"rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P3/2N5/PPPP1PPP/R1BbK2R w KQkq - 0 6","Les blancs ont abandonn\xE9 leur dame : le fou prend en f7 avec \xE9chec, puis le cavalier mate en d5."]].map(([o,t,e,s,i])=>({id:o,t,n:e,f:s,w:i})),U=o=>document.getElementById(o),ai={K:"R",Q:"D",R:"T",B:"F",N:"C"},Pe=o=>o.replace(/[KQRBN]/g,t=>ai[t]),ye=o=>o==="w"?"Les blancs":"Les noirs",li=o=>new H(o).moves({verbose:!0}).filter(e=>{let s=new H(o);return s.move(e),s.isCheckmate()});function st(o,t){return t===1?li(o).length>0:new H(o).moves({verbose:!0}).some(s=>{let i=new H(o);return i.move(s),i.isGameOver()?i.isCheckmate():i.moves({verbose:!0}).every(r=>{let n=new H(i.fen());return n.move(r),st(n.fen(),t-1)})})}var fe=[];try{fe=JSON.parse(localStorage.getItem("zc-solved")||"[]")}catch{}var hi=()=>{try{localStorage.setItem("zc-solved",JSON.stringify(fe))}catch{}},At=U("board");if(At){let f=function(y){r=null,t=y,e=new H(y.f),s=y.n,i=!1,a=!1,o.removeMarkers(),o.setPosition(y.f,!1),o.setOrientation(e.turn()==="w"?V.white:V.black);let b=Z.indexOf(y);p(y.t,"Mat en "+y.n+" \xB7 "+ye(e.turn())+" jouent","Probl\xE8me "+(b+1)+" sur "+Z.length),U("nextBtn").hidden=!0,h(ye(e.turn())+" jouent et font mat en "+y.n+" coup"+(y.n>1?"s":"")+". Faites glisser ou touchez une pi\xE8ce.")},E=function(y){i=!0,U("nextBtn").hidden=!1,h(y,"ok"),t&&!fe.includes(t.id)&&(fe.push(t.id),hi(),J())},m=function(y,b){a=!0,setTimeout(()=>{o.setPosition(e.fen(),!0).then(()=>{a=!1}),o.removeMarkers(),o.addMarker(ne.square,y),o.addMarker(ne.square,b)},450)},A=function(y){let b=y.puzzle,q=(y.game.pgn||"").trim().split(/\s+/).filter(Boolean),C=new H;for(let W of q)try{C.move(W)}catch{break}let R=b.solution[0],Y=!1;try{new H(C.fen()).move({from:R.slice(0,2),to:R.slice(2,4),promotion:R[4]||void 0}),Y=!0}catch{}if(!Y)throw new Error("position");t=null,e=C,r={data:y,sol:b.solution},n=0,i=!1,a=!1,o.removeMarkers(),o.setPosition(C.fen(),!1),o.setOrientation(C.turn()==="w"?V.white:V.black),p("Probl\xE8me Lichess","Difficult\xE9 "+b.rating+" \xB7 "+ye(C.turn())+" jouent",'<a href="https://lichess.org/training/'+b.id+'" target="_blank" rel="noopener">Voir sur Lichess</a>'),U("nextBtn").hidden=!0,U("nextBtn").textContent="Un autre probl\xE8me Lichess",h(ye(C.turn())+" jouent. Trouvez la meilleure suite !")},J=function(){if(!x)return;x.querySelectorAll(".g-card").forEach(b=>b.classList.toggle("solved",fe.includes(b.dataset.id)));let y=Z.filter(b=>fe.includes(b.id)).length;U("gCount").textContent=y+" sur "+Z.length+" r\xE9solu"+(y>1?"s":"")},o=new Se(At,{position:Z[0].f,assetsUrl:"./",assetsCache:!0,style:{cssClass:"blue",showCoordinates:!0,animationDuration:250},extensions:[{class:$e,props:{autoMarkers:ne.frame}}]}),t=null,e=null,s=0,i=!1,r=null,n=0,a=!1,h=(y,b)=>{let q=U("pMsg");q.innerHTML=y,q.className="p-msg "+(b||"")},p=(y,b,q)=>{U("pTitle").textContent=y,U("pTag").textContent=b,U("pCount").innerHTML=q||""};o.enableMoveInput(y=>{if(y.type===Q.moveInputStarted){if(i||a||!e)return!1;let C=e.get(y.squareFrom);return!!C&&C.color===e.turn()}if(y.type!==Q.validateMoveInput)return;let b;try{b=e.move({from:y.squareFrom,to:y.squareTo,promotion:"q"})}catch{b=null}if(!b)return!1;if(o.removeMarkers(),r){let C=r.sol[n];if(b.from+b.to+(b.promotion||"")!==C&&!e.isCheckmate())return e.undo(),h("Ce n'est pas le coup attendu. R\xE9essayez !","no"),!1;if(n++,e.isCheckmate()||n>=r.sol.length)return E("<b>"+Pe(b.san)+(e.isCheckmate()?", \xE9chec et mat !":", bien jou\xE9 !")+"</b> Probl\xE8me r\xE9solu."),!0;let Y=r.sol[n],W=e.move({from:Y.slice(0,2),to:Y.slice(2,4),promotion:Y[4]||void 0});return n++,m(W.from,W.to),h("Bien vu ! R\xE9ponse adverse : <b>"+Pe(W.san)+"</b>. \xC0 vous.","ok"),!0}if(s--,e.isCheckmate())return E("<b>"+Pe(b.san)+", \xE9chec et mat !</b> "+t.w),!0;if(s>0&&!e.isGameOver()&&e.moves({verbose:!0}).every(C=>{let R=new H(e.fen());return R.move(C),st(R.fen(),s)})){let C=e.moves({verbose:!0}),R=C.find(W=>W.captured)||C[0],Y=ye(e.turn());return e.move(R),m(R.from,R.to),h("Bien jou\xE9, <b>"+Pe(b.san)+"</b> ! "+Y+" r\xE9pondent <b>"+Pe(R.san)+"</b>. Et maintenant, le mat ?","ok"),!0}s++;let q=e.inCheck();return e.undo(),h(q?"C'est bien un \xE9chec, mais le roi peut encore s'en sortir. Cherchez mieux !":"Pas tout \xE0 fait. Cherchez un coup qui ne laisse aucune issue au roi.","no"),!1}),U("hintBtn").addEventListener("click",()=>{if(i||a||!e)return;let y=null;if(r)y=r.sol[n].slice(0,2);else{let b=e.moves({verbose:!0}).find(q=>{let C=new H(e.fen());return C.move(q),C.isCheckmate()?!0:s<2||C.isGameOver()?!1:C.moves({verbose:!0}).every(R=>{let Y=new H(C.fen());return Y.move(R),st(Y.fen(),s-1)})});y=b&&b.from}o.removeMarkers(),y&&o.addMarker(ne.circlePrimary,y),h("Regardez la pi\xE8ce entour\xE9e : c'est elle qui doit jouer.")}),U("resetBtn").addEventListener("click",()=>{r?A(r.data):t&&f(t)}),U("nextBtn").addEventListener("click",()=>{if(r){S();return}let y=Z.indexOf(t);f(Z[(y+1)%Z.length])});async function S(){let y=U("liveBtn"),b=U("liveMsg");y.disabled=!0,b.textContent="Chargement\u2026";try{let q=new URLSearchParams({angle:U("liveTheme").value,difficulty:U("liveLevel").value}),C=await fetch("https://lichess.org/api/puzzle/next?"+q,{headers:{Accept:"application/json"}});if(!C.ok)throw new Error(C.status);A(await C.json()),b.textContent="",document.getElementById("jouer").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"})}catch{b.textContent="Impossible de joindre Lichess pour le moment. R\xE9essayez dans un instant, ou choisissez un probl\xE8me de la galerie."}y.disabled=!1}let N=U("liveBtn");N&&N.addEventListener("click",S);let x=U("gallery");if(x){x.innerHTML=Z.map((b,q)=>{let C=b.f.split(" ")[1];return'<button class="g-card" type="button" data-id="'+b.id+'" data-n="'+b.n+'" data-side="'+C+'"><div class="g-board" id="gb'+q+'"></div><span class="g-title">'+b.t+'</span><span class="g-meta">Mat en '+b.n+" \xB7 "+(C==="w"?"les blancs":"les noirs")+' jouent<i aria-hidden="true">\u2713</i></span></button>'}).join("");let y=new IntersectionObserver(b=>b.forEach(q=>{if(!q.isIntersecting)return;y.unobserve(q.target);let C=+q.target.id.slice(2),R=Z[C].f.split(" ")[1];new Se(q.target,{position:Z[C].f,assetsUrl:"./",assetsCache:!0,orientation:R==="w"?V.white:V.black,style:{cssClass:"blue",showCoordinates:!1,animationDuration:0}})}),{rootMargin:"200px"});x.querySelectorAll(".g-board").forEach(b=>y.observe(b)),x.addEventListener("click",b=>{let q=b.target.closest(".g-card");q&&(f(Z.find(C=>C.id===q.dataset.id)),document.getElementById("jouer").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}))}),document.querySelectorAll(".g-filter button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".g-filter button").forEach(C=>C.setAttribute("aria-pressed",C===b));let q=b.dataset.f;x.querySelectorAll(".g-card").forEach(C=>{C.hidden=!(q==="all"||q==="1"&&C.dataset.n==="1"||q==="2"&&C.dataset.n==="2"||q==="b"&&C.dataset.side==="b"||q==="todo"&&!fe.includes(C.dataset.id))})})),J()}f(Z[0])}})();
+/*! Bundled license information:
+
+chess.js/dist/esm/chess.js:
+  (**
+   * @license
+   * Copyright (c) 2025, Jeff Hlywa (jhlywa@gmail.com)
+   * All rights reserved.
+   *
+   * Redistribution and use in source and binary forms, with or without
+   * modification, are permitted provided that the following conditions are met:
+   *
+   * 1. Redistributions of source code must retain the above copyright notice,
+   *    this list of conditions and the following disclaimer.
+   * 2. Redistributions in binary form must reproduce the above copyright notice,
+   *    this list of conditions and the following disclaimer in the documentation
+   *    and/or other materials provided with the distribution.
+   *
+   * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+   * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+   * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+   * ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+   * LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+   * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+   * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+   * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+   * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+   * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+   * POSSIBILITY OF SUCH DAMAGE.
+   *)
+*/
 </script>
 </body>
 </html>
